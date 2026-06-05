@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CYBERME 地图游览</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="map-page-body">
+  <main class="map-page-shell">
+    <header class="map-page-header">
+      <div>
+        <h1 id="mapPageTitle">虚拟人物游览规划</h1>
+        <p id="mapPageSubtitle" class="map-page-subtitle">选择一个好友，查看他的路线与游览节点。</p>
+      </div>
+      <div class="map-page-actions">
+        <a class="page-link-button" href="./index.html">返回对话</a>
+      </div>
+    </header>
+
+    <section id="mapErrorBanner" class="error-banner" hidden aria-live="polite"></section>
+
+    <div class="map-page-grid">
+      <aside class="map-sidebar">
+        <section class="planner-panel">
+          <div class="planner-section-head">
+            <h2>人物</h2>
+            <p class="planner-muted">从已有好友中选择一个虚拟人物。</p>
+          </div>
+          <div id="mapConversationList" class="map-conversation-list"></div>
+        </section>
+
+        <section class="planner-panel">
+          <div class="planner-section-head">
+            <h2>规划设置</h2>
+            <p id="plannerIntro" class="planner-muted">选择起点、终点和出行方式。</p>
+          </div>
+
+          <section class="planner-explore-shell">
+            <label class="planner-field">
+              <span>探索提示</span>
+              <textarea id="explorePromptInput" class="planner-textarea" rows="4" placeholder="例如：帮她找一个安静的下午路线，想去书店和甜品店，节奏慢一点"></textarea>
+            </label>
+            <button id="startExploreButton" class="planner-submit" type="button">开始探索</button>
+          </section>
+
+          <form id="plannerForm" class="planner-form">
+            <label class="planner-field">
+              <span>预设路线</span>
+              <select id="journeyPresetSelect"></select>
+            </label>
+
+            <label class="planner-field">
+              <span>出行方式</span>
+              <select id="travelModeSelect">
+                <option value="walking">步行</option>
+                <option value="driving">驾车</option>
+                <option value="bicycling">骑行</option>
+                <option value="electrobike">电动车</option>
+              </select>
+            </label>
+
+            <label class="planner-field">
+              <span>起点</span>
+              <select id="originSelect"></select>
+            </label>
+
+            <label class="planner-field">
+              <span>终点</span>
+              <select id="destinationSelect"></select>
+            </label>
+
+            <div class="planner-field">
+              <span>途经点</span>
+              <div id="waypointList" class="waypoint-list"></div>
+            </div>
+
+            <button id="plannerSubmitButton" class="planner-submit" type="submit">生成规划</button>
+          </form>
+        </section>
+      </aside>
+
+      <section class="map-main">
+        <section class="planner-panel planner-result-panel">
+          <div class="planner-section-head">
+            <h2>路线结果</h2>
+            <p id="plannerMeta" class="planner-muted"></p>
+          </div>
+
+          <div id="plannerEmptyState" class="planner-empty">当前还没有路线结果，先选择一条线路生成规划。</div>
+
+          <div id="plannerResult" hidden>
+            <section class="planner-nearby-bar">
+              <div class="planner-nearby-actions">
+                <button id="locateMeButton" class="planner-submit is-secondary-action" type="button">定位到我的位置</button>
+                <button id="nearbySearchButton" class="planner-submit" type="button">生成清单并搜索附近店铺</button>
+                <button id="randomRouteButton" class="planner-submit is-secondary-action" type="button">随机排序并规划路线</button>
+                <button id="saveTodayEventButton" class="planner-submit is-secondary-action" type="button">保存到今天事件</button>
+                <button id="viewTodayEventButton" class="planner-submit is-secondary-action" type="button">查看今日事件轨迹</button>
+              </div>
+              <p class="planner-muted">先按虚拟人物的人格特征生成搜索清单，再批量搜索附近店铺、生成路线，并可把当前轨迹保存为今天事件。</p>
+            </section>
+
+            <section class="planner-places-shell">
+              <h3>今天事件</h3>
+              <div id="todayEventPanel" class="planner-places"></div>
+            </section>
+
+            <section class="planner-places-shell">
+              <h3>探索摘要</h3>
+              <div id="exploreSummaryPanel" class="planner-places"></div>
+            </section>
+
+            <section class="planner-places-shell">
+              <h3>探索时间线</h3>
+              <div id="exploreTimelinePanel" class="planner-places"></div>
+            </section>
+
+            <section class="planner-map-shell">
+              <div id="amapContainer" class="amap-container"></div>
+            </section>
+
+            <section class="planner-summary" id="plannerSummary"></section>
+
+            <section class="planner-steps-shell">
+              <h3>导航步骤</h3>
+              <div id="plannerSteps" class="planner-steps"></div>
+            </section>
+
+            <section class="planner-places-shell">
+              <h3>游览节点</h3>
+              <div id="plannerPlaces" class="planner-places"></div>
+            </section>
+
+            <section class="planner-places-shell">
+              <h3>人物搜索清单</h3>
+              <div id="nearbyQueryList" class="planner-places"></div>
+            </section>
+
+            <section class="planner-places-shell">
+              <h3>附近店铺</h3>
+              <div id="nearbyShopList" class="planner-places"></div>
+            </section>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <script src="./map.js"></script>
+</body>
+</html>

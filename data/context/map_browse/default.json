@@ -1,0 +1,56 @@
+{
+  "city": "上海",
+  "description": "默认城市探索路线，适合在没有专属会话种子时直接展示首页地图与基础漫游路径。",
+  "preferredMode": "walking",
+  "places": [
+    {
+      "id": "bookstore",
+      "name": "思南书局",
+      "location": "121.473658,31.214448",
+      "tag": "书店",
+      "stayMinutes": 40
+    },
+    {
+      "id": "coffee",
+      "name": "复兴公园咖啡馆",
+      "location": "121.468925,31.219155",
+      "tag": "咖啡",
+      "stayMinutes": 25
+    },
+    {
+      "id": "gallery",
+      "name": "雁荡路街角展厅",
+      "location": "121.471822,31.222416",
+      "tag": "展览",
+      "stayMinutes": 30
+    },
+    {
+      "id": "riverside",
+      "name": "外滩观景点",
+      "location": "121.490317,31.241701",
+      "tag": "散步",
+      "stayMinutes": 35
+    }
+  ],
+  "journeys": [
+    {
+      "id": "afternoon-walk",
+      "title": "午后慢行",
+      "mode": "walking",
+      "originId": "bookstore",
+      "destinationId": "riverside",
+      "waypointIds": [
+        "coffee",
+        "gallery"
+      ]
+    },
+    {
+      "id": "night-ride",
+      "title": "夜间骑行",
+      "mode": "bicycling",
+      "originId": "gallery",
+      "destinationId": "riverside",
+      "waypointIds": []
+    }
+  ]
+}

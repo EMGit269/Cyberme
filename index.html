@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CYBERME</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-toolbar">
+          <div class="sidebar-tabs" role="tablist" aria-label="侧边栏切换">
+            <button id="chatTabButton" class="sidebar-tab is-active" type="button" data-view="chat" role="tab" aria-selected="true">聊天</button>
+            <button id="friendsTabButton" class="sidebar-tab" type="button" data-view="friends" role="tab" aria-selected="false">好友列表</button>
+          </div>
+          <button id="createConversationButton" class="sidebar-action" type="button">新增好友</button>
+        </div>
+      </div>
+
+      <nav id="historyList" class="history-list" aria-label="好友与聊天列表"></nav>
+    </aside>
+
+    <main class="chat-panel">
+      <header class="chat-header">
+        <div class="chat-heading">
+          <h1 id="conversationTitle">暂无好友</h1>
+          <div id="conversationSubtitle" class="conversation-subtitle">先新增一个好友开始体验</div>
+        </div>
+        <a id="openMapPageLink" class="page-link-button is-disabled" href="./map.html" aria-disabled="true">打开地图页</a>
+      </header>
+
+      <section id="errorBanner" class="error-banner" hidden aria-live="polite"></section>
+
+      <section id="chatView" class="content-view chat-only-view">
+        <section class="conversation-stage">
+          <section id="messageList" class="message-list" aria-live="polite"></section>
+        </section>
+
+        <footer class="composer-dock">
+          <div id="quickActions" class="quick-actions"></div>
+
+          <form id="composerForm" class="composer-form">
+            <input
+              id="messageInput"
+              class="composer-input"
+              type="text"
+              name="message"
+              placeholder="输入消息..."
+              autocomplete="off"
+            >
+            <button class="send-button" type="submit" aria-label="发送消息">
+              <span class="send-icon">→</span>
+            </button>
+          </form>
+        </footer>
+      </section>
+
+      <section id="friendInfoView" class="friend-info-view" hidden>
+        <div class="friend-info-card">
+          <div class="friend-info-header">
+            <div id="friendInfoAvatar" class="friend-info-avatar">E</div>
+            <div class="friend-info-heading">
+              <h2 id="friendInfoName">暂无好友</h2>
+              <p id="friendInfoStatus" class="friend-info-status">请选择一个好友查看信息</p>
+            </div>
+          </div>
+
+          <div class="friend-info-grid">
+            <section class="friend-info-section">
+              <span class="friend-info-label">好友 ID</span>
+              <strong id="friendInfoId" class="friend-info-value">-</strong>
+            </section>
+            <section class="friend-info-section">
+              <span class="friend-info-label">最近活跃</span>
+              <strong id="friendInfoUpdatedAt" class="friend-info-value">-</strong>
+            </section>
+            <section class="friend-info-section">
+              <span class="friend-info-label">角色名称</span>
+              <strong id="friendInfoLabel" class="friend-info-value">-</strong>
+            </section>
+            <section class="friend-info-section">
+              <span class="friend-info-label">状态信息</span>
+              <strong id="friendInfoSummary" class="friend-info-value">-</strong>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="friendModal" class="modal-shell" hidden>
+    <div id="friendModalBackdrop" class="modal-backdrop"></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="friendModalTitle">
+      <div class="modal-header">
+        <h2 id="friendModalTitle">新增好友</h2>
+        <button id="closeFriendModalButton" class="modal-close" type="button" aria-label="关闭">×</button>
+      </div>
+      <form id="friendForm" class="modal-form">
+        <label class="modal-field">
+          <span>好友 ID</span>
+          <input id="friendIdInput" type="text" inputmode="numeric" maxlength="8" placeholder="输入 8 位数字">
+        </label>
+        <p class="modal-hint">当前先按照输入的 ID 随机生成角色，并自动关联一份游览规划数据。</p>
+        <div class="modal-actions">
+          <button id="cancelFriendButton" class="modal-button is-secondary" type="button">取消</button>
+          <button class="modal-button" type="submit">创建</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./main.js"></script>
+</body>
+</html>
