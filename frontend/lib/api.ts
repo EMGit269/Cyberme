@@ -150,12 +150,47 @@ export function createExploreRouteResult(
       latitude: number;
       location: string;
     };
+    planningStartTime?: string;
+    dayEndTime?: string;
+    minStops?: number;
     maxCandidatesPerSearch?: number;
     maxStops?: number;
     searchRadius?: number;
   }
 ) {
   return request<ExploreResult>(`/api/conversations/${encodeURIComponent(conversationId)}/explore`, {
+    method: "POST",
+    bodyJson: payload
+  });
+}
+
+export function createExploreStepResult(
+  conversationId: string,
+  payload: {
+    prompt: string;
+    continueFromSaved?: boolean;
+    mode?: string;
+    currentLocation?: {
+      name: string;
+      longitude: number;
+      latitude: number;
+      location: string;
+    };
+    startLocation?: {
+      name: string;
+      longitude: number;
+      latitude: number;
+      location: string;
+    };
+    planningStartTime?: string;
+    dayEndTime?: string;
+    minStops?: number;
+    maxCandidatesPerSearch?: number;
+    maxStops?: number;
+    searchRadius?: number;
+  }
+) {
+  return request<ExploreResult>(`/api/conversations/${encodeURIComponent(conversationId)}/explore-step`, {
     method: "POST",
     bodyJson: payload
   });

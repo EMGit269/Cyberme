@@ -147,6 +147,7 @@ export type ExploreStop = {
   type: string;
   searchKeyword: string;
   dwellMinutes: number;
+  nextActionAt?: string;
   selectionReason?: string;
   location: {
     location: string;
@@ -164,18 +165,66 @@ export type ExploreTimelineItem = {
   locationName?: string;
   dwellMinutes?: number;
   arrivalTime?: string;
+  leaveTime?: string;
   selectionReason?: string;
+};
+
+export type ExploreMeta = {
+  planningStartTime?: string;
+  dayEndTime?: string;
+  completionReason?: string;
+  feasibleStopCount?: number;
+  phase?: "in_progress" | "completed";
+  nextActionAt?: string;
+  currentStopName?: string;
+  stopCount?: number;
+  endedBy?: "time_limit" | "max_stops" | "no_candidates" | "after_20" | "completed";
+  endedAt?: string;
 };
 
 export type TodayEvent = {
   title: string;
   prompt?: string;
   mode?: TravelMode;
+  startLocation?: {
+    name: string;
+    longitude: number;
+    latitude: number;
+    location: string;
+  };
+  stops?: ExploreStop[];
+  routeSegments?: Array<{
+    id: string;
+    provider: string;
+    providerLabel: string;
+    mode: TravelMode;
+    modeLabel: string;
+    from: {
+      name: string;
+      longitude: number;
+      latitude: number;
+      location: string;
+    };
+    to: {
+      name: string;
+      longitude: number;
+      latitude: number;
+      location: string;
+    };
+    distance: number;
+    duration: number;
+    steps: RouteStep[];
+    pathCoordinates: RouteCoordinate[];
+  }>;
   summary?: string;
   note?: string;
   timeline?: ExploreTimelineItem[];
   plan?: TravelPlan;
   nearbyShops?: NearbyShop[];
+  planningStartTime?: string;
+  dayEndTime?: string;
+  completionReason?: string;
+  meta?: ExploreMeta;
 };
 
 export type ExploreResult = {
@@ -183,4 +232,9 @@ export type ExploreResult = {
   plan: TravelPlan;
   summary: string;
   timeline: ExploreTimelineItem[];
+  meta?: ExploreMeta;
+  currentStop?: ExploreStop | null;
+  nextActionAt?: string;
+  isComplete?: boolean;
+  canContinue?: boolean;
 };

@@ -40,7 +40,8 @@ const CONTEXT_LIMITS = {
 };
 
 const EXPLORE_DEFAULTS = {
-  maxStops: 6,
+  minStops: 3,
+  maxStops: 7,
   maxTotalMinutes: 360,
   minDwellMinutes: 15,
   maxDwellMinutes: 90,
@@ -306,6 +307,7 @@ function normalizeSavedStops(items) {
         searchKeyword: item.searchKeyword || "",
         selectionReason: item.selectionReason || "",
         dwellMinutes: Number(item.dwellMinutes || 0),
+        nextActionAt: item.nextActionAt || item.leaveTime || "",
         arrivalTime: item.arrivalTime || "",
         leaveTime: item.leaveTime || "",
         candidateSnapshot: Array.isArray(item.candidateSnapshot) ? item.candidateSnapshot : []
@@ -368,7 +370,11 @@ function saveTodayEvent(store, conversationId, payload) {
     summary: typeof payload.summary === "string" ? payload.summary.trim() : "",
     timeline: Array.isArray(payload.timeline) ? cloneJson(payload.timeline) : [],
     plan,
-    nearbyShops: normalizeSavedNearbyShops(payload.nearbyShops)
+    nearbyShops: normalizeSavedNearbyShops(payload.nearbyShops),
+    planningStartTime: typeof payload.planningStartTime === "string" ? payload.planningStartTime : "",
+    dayEndTime: typeof payload.dayEndTime === "string" ? payload.dayEndTime : "",
+    completionReason: typeof payload.completionReason === "string" ? payload.completionReason : "",
+    meta: payload.meta && typeof payload.meta === "object" ? cloneJson(payload.meta) : {}
   };
 
   store.dailyEvents[conversationId][todayKey] = event;
@@ -528,7 +534,15 @@ function buildSystemPrompt(conversation) {
     context.longTermMemory || "暂无",
     "",
     "【用户收藏喜好相关数据 / JSON】",
-    context.preferences || "{}"
+    context.preferences || "{}",
+    "",
+    "English planning rules:",
+    `Current simulated time: ${runtime.currentTime.toISOString()}`,
+    `Day must end by: ${runtime.dayEndTime.toISOString()}`,
+    `Minimum stop count: ${runtime.minStops}`,
+    `Maximum stop count: ${runtime.maxStops}`,
+    "Always search from the current stop, choose one next stop, assign dwell time, and plan one segment.",
+    "Finish by 20:00 local time. If another stop would exceed the time window, stop and return the final JSON."
   ].join("\n");
 }
 
@@ -707,6 +721,43 @@ function buildExploreSystemPrompt(conversation, runtime) {
   ].join("\n");
 }
 
+function buildExploreSingleStepSystemPrompt(conversation, runtime) {
+  const context = loadContextBundle(conversation);
+
+  return [
+    "You are the CYBERME map exploration agent.",
+    "This turn must decide exactly one next stop for the virtual persona.",
+    "You must use tools instead of inventing places or routes.",
+    "Use this sequence when feasible: search_nearby_shops -> select_next_stop -> decide_dwell_time -> plan_route_to_stop.",
+    "When deciding the stop schedule, prefer an exact leave time such as leave_at or next_action_at instead of only a dwell-minute count.",
+    "After one stop is committed, stop calling tools and return a JSON object.",
+    "Do not plan a full-day route in one response.",
+    "Continue from the virtual persona's current location, not the user's latest GPS location.",
+    "Final JSON format: {\"title\":\"...\",\"summary\":\"...\",\"completion_reason\":\"step_completed|completed|no_feasible_route\"}",
+    "",
+    `Friend: ${conversation.name || conversation.label}`,
+    `Prompt: ${runtime.prompt}`,
+    `Mode: ${runtime.mode}`,
+    `Current time: ${runtime.currentTime.toISOString()}`,
+    `Current location: ${runtime.currentLocation.name} (${runtime.currentLocation.location})`,
+    `Visited stop count: ${runtime.stops.length}`,
+    `Stop limit: ${runtime.maxStops}`,
+    `Day end: ${runtime.dayEndTime.toISOString()}`,
+    "",
+    "[Map browse context / JSON]",
+    context.mapBrowse || "{}",
+    "",
+    "[Persona traits / Markdown]",
+    context.personaTraits || "None",
+    "",
+    "[User long-term memory / Markdown]",
+    context.longTermMemory || "None",
+    "",
+    "[User preferences / JSON]",
+    context.preferences || "{}"
+  ].join("\n");
+}
+
 function buildExploreTools() {
   return [
     {
@@ -749,9 +800,12 @@ function buildExploreTools() {
           type: "object",
           properties: {
             minutes: { type: "integer" },
+            leave_at: { type: "string" },
+            next_action_at: { type: "string" },
+            until_time: { type: "string" },
             reason: { type: "string" }
           },
-          required: ["minutes", "reason"]
+          required: ["reason"]
         }
       }
     },
@@ -1423,21 +1477,26 @@ async function createSingleSegmentPlan({ mode, from, to }) {
 }
 
 function buildExploreRuntime(conversation, input) {
-  const startLocation = normalizeRoutePoint(input.currentLocation || input.startLocation, 0);
+  const startLocation = normalizeRoutePoint(input.startLocation || input.currentLocation, 0);
+  const currentLocation = normalizeRoutePoint(input.currentLocation || input.startLocation, 0);
+  const startedAt = parseExploreTime(input.planningStartTime) || new Date();
+  const dayEndTime = parseExploreTime(input.dayEndTime) || buildDefaultExploreDayEnd(startedAt);
+  const minStops = clampNumber(input.minStops, 1, EXPLORE_DEFAULTS.maxStops, EXPLORE_DEFAULTS.minStops);
   const maxStops = clampNumber(input.maxStops, 1, EXPLORE_DEFAULTS.maxStops, EXPLORE_DEFAULTS.maxStops);
   const maxCandidatesPerSearch = clampNumber(input.maxCandidatesPerSearch, 1, EXPLORE_DEFAULTS.maxCandidatesPerSearch, EXPLORE_DEFAULTS.maxCandidatesPerSearch);
   const defaultRadius = clampNumber(input.searchRadius, 500, EXPLORE_DEFAULTS.maxSearchRadius, EXPLORE_DEFAULTS.defaultSearchRadius);
   const mode = typeof input.mode === "string" && input.mode ? input.mode : "walking";
-  const startedAt = new Date();
 
   return {
     conversation,
     prompt: typeof input.prompt === "string" ? input.prompt.trim() : "",
     mode,
     startLocation,
-    currentLocation: startLocation,
+    currentLocation,
     currentTime: startedAt,
     startedAt,
+    dayEndTime,
+    minStops: Math.min(minStops, maxStops),
     maxStops,
     maxCandidatesPerSearch,
     defaultRadius,
@@ -1446,16 +1505,160 @@ function buildExploreRuntime(conversation, input) {
     routeSegments: [],
     searchedKeywords: [],
     lastCandidates: [],
-    pendingStop: null
+    pendingStop: null,
+    endedBy: "",
+    completionReason: ""
   };
+}
+
+function getLatestExploreStop(runtime) {
+  return runtime.stops.length ? runtime.stops[runtime.stops.length - 1] : null;
+}
+
+function buildExploreRuntimeFromEvent(conversation, event, input = {}) {
+  const lastStop = Array.isArray(event?.stops) && event.stops.length ? event.stops[event.stops.length - 1] : null;
+  const runtime = buildExploreRuntime(conversation, {
+    prompt: typeof input.prompt === "string" && input.prompt.trim() ? input.prompt.trim() : (event?.prompt || ""),
+    mode: typeof input.mode === "string" && input.mode ? input.mode : (event?.mode || event?.plan?.mode || "walking"),
+    currentLocation: lastStop?.location || event?.startLocation || input.currentLocation || input.startLocation,
+    startLocation: event?.startLocation || input.startLocation || input.currentLocation,
+    planningStartTime: event?.planningStartTime || input.planningStartTime,
+    dayEndTime: event?.dayEndTime || input.dayEndTime,
+    minStops: input.minStops,
+    maxStops: input.maxStops,
+    maxCandidatesPerSearch: input.maxCandidatesPerSearch,
+    searchRadius: input.searchRadius
+  });
+
+  runtime.stops = normalizeSavedStops(event?.stops);
+  runtime.routeSegments = normalizeSavedRouteSegments(event?.routeSegments);
+  runtime.currentLocation = normalizeStoredLocation(lastStop?.location || event?.startLocation || runtime.startLocation, "Current location") || runtime.startLocation;
+  runtime.currentTime = parseExploreTime(lastStop?.leaveTime)
+    || parseExploreTime(event?.meta?.endedAt)
+    || parseExploreTime(event?.planningStartTime)
+    || runtime.startedAt;
+  runtime.searchedKeywords = runtime.stops.map((item) => item.searchKeyword).filter(Boolean);
+
+  return runtime;
 }
 
 function getExploreElapsedMinutes(runtime) {
   return Math.max(0, Math.round((runtime.currentTime.getTime() - runtime.startedAt.getTime()) / 60000));
 }
 
+function parseExploreTime(value) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function parseExploreScheduleTime(value, runtime, pendingStop) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const raw = value.trim();
+  const absolute = parseExploreTime(raw);
+  if (absolute) {
+    return absolute;
+  }
+
+  const hhmmMatch = raw.match(/^(\d{1,2}):(\d{2})$/);
+  if (!hhmmMatch) return null;
+
+  const hour = Number(hhmmMatch[1]);
+  const minute = Number(hhmmMatch[2]);
+  if (hour > 23 || minute > 59) return null;
+
+  const travelMinutes = estimateTravelMinutes(runtime.mode, pendingStop?.distance);
+  const arrivalEstimate = new Date(runtime.currentTime.getTime() + travelMinutes * 60 * 1000);
+  const target = new Date(arrivalEstimate);
+  target.setHours(hour, minute, 0, 0);
+  if (target.getTime() < arrivalEstimate.getTime()) {
+    return null;
+  }
+  return target;
+}
+
+function buildDefaultExploreDayEnd(startedAt) {
+  const next = new Date(startedAt);
+  next.setHours(20, 0, 0, 0);
+  return next;
+}
+
+function getExploreRemainingMinutes(runtime) {
+  return Math.max(0, Math.floor((runtime.dayEndTime.getTime() - runtime.currentTime.getTime()) / 60000));
+}
+
+function estimateTravelMinutes(mode, distanceMeters) {
+  const safeDistance = Math.max(0, Number(distanceMeters || 0));
+  if (!safeDistance) return 5;
+  const speedMetersPerMinute = {
+    walking: 75,
+    bicycling: 220,
+    electrobike: 280,
+    driving: 420
+  };
+  const baseline = speedMetersPerMinute[mode] || speedMetersPerMinute.walking;
+  return Math.max(5, Math.ceil(safeDistance / baseline));
+}
+
+function estimateDwellMinutesForType(type) {
+  const label = String(type || "").toLowerCase();
+  if (/park|garden|museum|gallery|exhibition|library|bookstore|historic|scenic/.test(label)) return 50;
+  if (/mall|market|street|district|plaza/.test(label)) return 40;
+  if (/cafe|coffee|tea|dessert|bakery|drink|shop|store/.test(label)) return 30;
+  if (/restaurant|food|barbecue|hotpot|snack/.test(label)) return 45;
+  return 30;
+}
+
+function getCandidateDwellMinutes(candidate) {
+  return clampNumber(
+    candidate?.dwellMinutes,
+    EXPLORE_DEFAULTS.minDwellMinutes,
+    EXPLORE_DEFAULTS.maxDwellMinutes,
+    estimateDwellMinutesForType(candidate?.type)
+  );
+}
+
+function buildCandidateTimeEstimate(runtime, candidate, dwellMinutes = getCandidateDwellMinutes(candidate)) {
+  const travelMinutes = estimateTravelMinutes(runtime.mode, candidate?.distance);
+  return {
+    travelMinutes,
+    dwellMinutes,
+    totalMinutes: travelMinutes + dwellMinutes,
+    leaveTime: new Date(runtime.currentTime.getTime() + (travelMinutes + dwellMinutes) * 60 * 1000)
+  };
+}
+
+function isCandidateFeasible(runtime, candidate, dwellMinutes = getCandidateDwellMinutes(candidate)) {
+  const estimate = buildCandidateTimeEstimate(runtime, candidate, dwellMinutes);
+  return estimate.leaveTime.getTime() <= runtime.dayEndTime.getTime();
+}
+
+function filterFeasibleCandidates(runtime, candidates) {
+  return candidates.filter((candidate) => isCandidateFeasible(runtime, candidate));
+}
+
+function shouldStopForTimeBudget(runtime) {
+  return runtime.stops.length >= runtime.minStops && getExploreRemainingMinutes(runtime) < EXPLORE_DEFAULTS.minDwellMinutes + 10;
+}
+
 function isExploreLimitReached(runtime) {
-  return runtime.stops.length >= runtime.maxStops || getExploreElapsedMinutes(runtime) >= runtime.maxTotalMinutes;
+  if (runtime.stops.length >= runtime.maxStops) {
+    runtime.endedBy = "max_stops";
+    return true;
+  }
+  if (getExploreElapsedMinutes(runtime) >= runtime.maxTotalMinutes) {
+    runtime.endedBy = "time_limit";
+    return true;
+  }
+  if (runtime.currentTime.getTime() >= runtime.dayEndTime.getTime()) {
+    runtime.endedBy = runtime.stops.length ? "time_limit" : "after_20";
+    return true;
+  }
+  if (shouldStopForTimeBudget(runtime)) {
+    runtime.endedBy = "time_limit";
+    return true;
+  }
+  return false;
 }
 
 async function executeExploreTool(runtime, toolCall) {
@@ -1514,15 +1717,26 @@ async function executeExploreTool(runtime, toolCall) {
     const visitedIds = new Set(runtime.stops.map((item) => item.id));
     runtime.lastSearchKeyword = keyword;
     runtime.searchedKeywords.push(keyword);
-    runtime.lastCandidates = response.candidates
-      .filter((candidate) => !visitedIds.has(candidate.id))
-      .slice(0, maxCandidates);
+    runtime.lastCandidates = filterFeasibleCandidates(
+      runtime,
+      response.candidates
+        .filter((candidate) => !visitedIds.has(candidate.id))
+        .map((candidate) => ({
+          ...candidate,
+          dwellMinutes: getCandidateDwellMinutes(candidate)
+        }))
+    ).slice(0, maxCandidates);
+
+    if (!runtime.lastCandidates.length && runtime.stops.length >= runtime.minStops) {
+      runtime.endedBy = "time_limit";
+    }
 
     return {
       provider: response.provider,
       keyword,
       radius: runtime.lastCandidates.length ? radius : Math.max(radius, EXPLORE_DEFAULTS.maxSearchRadius),
       currentLocation: runtime.currentLocation,
+      remainingMinutes: getExploreRemainingMinutes(runtime),
       candidates: runtime.lastCandidates
     };
   }
@@ -1531,7 +1745,28 @@ async function executeExploreTool(runtime, toolCall) {
     const candidateId = typeof args.candidate_id === "string" ? args.candidate_id : "";
     const candidate = runtime.lastCandidates.find((item) => item.id === candidateId) || runtime.lastCandidates[0];
     if (!candidate) {
-      throw new Error("No candidate available to select");
+      runtime.endedBy = runtime.stops.length >= runtime.minStops ? "time_limit" : "no_candidates";
+      runtime.completionReason = runtime.endedBy === "time_limit" ? "time_limit" : "no_feasible_route";
+      return {
+        halted: true,
+        reason: runtime.endedBy,
+        message: "No candidate available to select",
+        stopCount: runtime.stops.length,
+        remainingMinutes: getExploreRemainingMinutes(runtime)
+      };
+    }
+    if (!isCandidateFeasible(runtime, candidate)) {
+      runtime.endedBy = runtime.stops.length >= runtime.minStops ? "time_limit" : "no_candidates";
+      runtime.completionReason = "no_feasible_route";
+      runtime.lastCandidates = runtime.lastCandidates.filter((item) => item.id !== candidate.id);
+      return {
+        halted: true,
+        reason: runtime.endedBy,
+        message: "Selected candidate does not fit before 20:00",
+        candidatesRemaining: runtime.lastCandidates,
+        stopCount: runtime.stops.length,
+        remainingMinutes: getExploreRemainingMinutes(runtime)
+      };
     }
 
     runtime.pendingStop = {
@@ -1546,13 +1781,82 @@ async function executeExploreTool(runtime, toolCall) {
 
   if (name === "decide_dwell_time") {
     if (!runtime.pendingStop) {
-      throw new Error("No pending stop to assign dwell time");
+      runtime.endedBy = runtime.stops.length >= runtime.minStops ? "time_limit" : "no_candidates";
+      return {
+        halted: true,
+        reason: runtime.endedBy,
+        message: "No pending stop to assign dwell time",
+        stopCount: runtime.stops.length,
+        remainingMinutes: getExploreRemainingMinutes(runtime)
+      };
     }
 
-    runtime.pendingStop.dwellMinutes = clampNumber(args.minutes, EXPLORE_DEFAULTS.minDwellMinutes, EXPLORE_DEFAULTS.maxDwellMinutes, 30);
+    const preferredMinutes = clampNumber(
+      args.minutes,
+      EXPLORE_DEFAULTS.minDwellMinutes,
+      EXPLORE_DEFAULTS.maxDwellMinutes,
+      getCandidateDwellMinutes(runtime.pendingStop)
+    );
+    const maxAllowedMinutes = Math.floor(
+      (runtime.dayEndTime.getTime() - runtime.currentTime.getTime()) / 60000
+    ) - estimateTravelMinutes(runtime.mode, runtime.pendingStop.distance);
+    if (maxAllowedMinutes < EXPLORE_DEFAULTS.minDwellMinutes) {
+      runtime.endedBy = runtime.stops.length >= runtime.minStops ? "time_limit" : "no_candidates";
+      runtime.completionReason = "no_feasible_route";
+      runtime.pendingStop = null;
+      return {
+        halted: true,
+        reason: runtime.endedBy,
+        message: "No time left for another stop before 20:00",
+        stopCount: runtime.stops.length,
+        remainingMinutes: getExploreRemainingMinutes(runtime)
+      };
+    }
+    const scheduledLeaveTime = parseExploreScheduleTime(
+      args.leave_at || args.next_action_at || args.until_time,
+      runtime,
+      runtime.pendingStop
+    );
+    let nextActionAt = "";
+    let dwellMinutes = clampNumber(
+      preferredMinutes,
+      EXPLORE_DEFAULTS.minDwellMinutes,
+      Math.min(EXPLORE_DEFAULTS.maxDwellMinutes, maxAllowedMinutes),
+      getCandidateDwellMinutes(runtime.pendingStop)
+    );
+
+    if (scheduledLeaveTime) {
+      const travelMinutes = estimateTravelMinutes(runtime.mode, runtime.pendingStop.distance);
+      const arrivalEstimate = new Date(runtime.currentTime.getTime() + travelMinutes * 60 * 1000);
+      const scheduledMinutes = Math.floor((scheduledLeaveTime.getTime() - arrivalEstimate.getTime()) / 60000);
+      if (scheduledLeaveTime.getTime() > runtime.dayEndTime.getTime() || scheduledMinutes < EXPLORE_DEFAULTS.minDwellMinutes) {
+        runtime.endedBy = runtime.stops.length >= runtime.minStops ? "time_limit" : "no_candidates";
+        runtime.completionReason = "no_feasible_route";
+        runtime.pendingStop = null;
+        return {
+          halted: true,
+          reason: runtime.endedBy,
+          message: "Scheduled leave time is not feasible for this stop",
+          stopCount: runtime.stops.length,
+          remainingMinutes: getExploreRemainingMinutes(runtime)
+        };
+      }
+
+      dwellMinutes = clampNumber(
+        scheduledMinutes,
+        EXPLORE_DEFAULTS.minDwellMinutes,
+        Math.min(EXPLORE_DEFAULTS.maxDwellMinutes, maxAllowedMinutes),
+        dwellMinutes
+      );
+      nextActionAt = scheduledLeaveTime.toISOString();
+    }
+
+    runtime.pendingStop.dwellMinutes = dwellMinutes;
+    runtime.pendingStop.nextActionAt = nextActionAt;
     runtime.pendingStop.dwellReason = typeof args.reason === "string" ? args.reason.trim() : "按节点类型安排停留";
     return {
       dwellMinutes: runtime.pendingStop.dwellMinutes,
+      nextActionAt: runtime.pendingStop.nextActionAt || "",
       reason: runtime.pendingStop.dwellReason
     };
   }
@@ -1592,7 +1896,24 @@ async function executeExploreTool(runtime, toolCall) {
     }
 
     const arrivalTime = new Date(runtime.currentTime.getTime() + segmentPlan.duration * 1000);
-    const leaveTime = new Date(arrivalTime.getTime() + runtime.pendingStop.dwellMinutes * 60 * 1000);
+    const leaveTime = runtime.pendingStop.nextActionAt
+      ? new Date(runtime.pendingStop.nextActionAt)
+      : new Date(arrivalTime.getTime() + runtime.pendingStop.dwellMinutes * 60 * 1000);
+    if (leaveTime.getTime() > runtime.dayEndTime.getTime()) {
+      const skippedStop = runtime.pendingStop;
+      runtime.lastCandidates = runtime.lastCandidates.filter((item) => item.id !== skippedStop.id);
+      runtime.pendingStop = null;
+      return {
+        skipped: {
+          id: skippedStop.id,
+          name: skippedStop.name,
+          reason: "Planned arrival and dwell would exceed the 20:00 deadline"
+        },
+        candidatesRemaining: runtime.lastCandidates,
+        shouldSelectAnotherStop: runtime.lastCandidates.length > 0
+      };
+    }
+
     const stop = {
       id: runtime.pendingStop.id,
       name: runtime.pendingStop.name,
@@ -1607,6 +1928,7 @@ async function executeExploreTool(runtime, toolCall) {
       searchKeyword: runtime.lastSearchKeyword || "",
       selectionReason: runtime.pendingStop.selectionReason,
       dwellMinutes: runtime.pendingStop.dwellMinutes,
+      nextActionAt: leaveTime.toISOString(),
       dwellReason: runtime.pendingStop.dwellReason || "",
       arrivalTime: arrivalTime.toISOString(),
       leaveTime: leaveTime.toISOString(),
@@ -1652,7 +1974,8 @@ async function executeExploreTool(runtime, toolCall) {
       routeSegment: segment,
       status: {
         stopCount: runtime.stops.length,
-        elapsedMinutes: getExploreElapsedMinutes(runtime)
+        elapsedMinutes: getExploreElapsedMinutes(runtime),
+        remainingMinutes: getExploreRemainingMinutes(runtime)
       }
     };
   }
@@ -1672,7 +1995,27 @@ function buildExploreTimeline(runtime) {
   }));
 }
 
+function buildIdleExplorePlan(runtime) {
+  return {
+    provider: "idle",
+    providerLabel: "Explore idle",
+    mode: runtime.mode,
+    modeLabel: MODE_LABELS[runtime.mode] || runtime.mode,
+    distance: 0,
+    duration: 0,
+    points: [runtime.startLocation],
+    steps: [],
+    pathCoordinates: [{
+      longitude: runtime.startLocation.longitude,
+      latitude: runtime.startLocation.latitude
+    }]
+  };
+}
+
 function buildExplorePlan(runtime) {
+  if (!runtime.routeSegments.length) {
+    return buildIdleExplorePlan(runtime);
+  }
   const points = [runtime.startLocation].concat(runtime.stops.map((stop) => ({
     id: stop.id,
     name: stop.name,
@@ -1729,11 +2072,22 @@ function buildExploreEvent(runtime, finalPayload) {
     startLocation: runtime.startLocation,
     summary: finalPayload.summary || "探索已完成。",
     note: finalPayload.completion_reason || "",
+    planningStartTime: runtime.startedAt.toISOString(),
+    dayEndTime: runtime.dayEndTime.toISOString(),
+    completionReason: finalPayload.completion_reason || runtime.completionReason || runtime.endedBy || "",
     stops: runtime.stops,
     routeSegments: runtime.routeSegments,
     timeline: buildExploreTimeline(runtime),
     plan,
-    nearbyShops
+    nearbyShops,
+    meta: {
+      planningStartTime: runtime.startedAt.toISOString(),
+      dayEndTime: runtime.dayEndTime.toISOString(),
+      completionReason: finalPayload.completion_reason || runtime.completionReason || runtime.endedBy || "",
+      feasibleStopCount: runtime.stops.length,
+      endedBy: runtime.endedBy || "completed",
+      endedAt: runtime.currentTime.toISOString()
+    }
   };
 }
 
@@ -1742,6 +2096,9 @@ async function buildExploreFallback(conversation, input, runtime) {
   const keywords = searchPlan.queries?.map((item) => item.keyword) || ["咖啡店", "书店"];
 
   for (let index = 0; index < runtime.maxStops; index += 1) {
+    if (isExploreLimitReached(runtime)) {
+      break;
+    }
     const keyword = keywords[index % keywords.length];
     runtime.lastSearchKeyword = keyword;
     const searchResult = await executeExploreTool(runtime, {
@@ -1752,6 +2109,7 @@ async function buildExploreFallback(conversation, input, runtime) {
     });
 
     if (!searchResult.candidates.length) {
+      runtime.endedBy = runtime.stops.length >= runtime.minStops ? "time_limit" : "no_candidates";
       break;
     }
 
@@ -1769,7 +2127,7 @@ async function buildExploreFallback(conversation, input, runtime) {
       function: {
         name: "decide_dwell_time",
         arguments: JSON.stringify({
-          minutes: 25 + (index % 3) * 15,
+          minutes: getCandidateDwellMinutes(searchResult.candidates[0]),
           reason: "按节点类型和整体节奏分配停留"
         })
       }
@@ -1784,13 +2142,257 @@ async function buildExploreFallback(conversation, input, runtime) {
   }
 
   if (!runtime.stops.length) {
-    throw new Error("Explore produced no stops");
+    runtime.endedBy = runtime.endedBy || (runtime.currentTime.getTime() >= runtime.dayEndTime.getTime() ? "after_20" : "no_candidates");
+    runtime.completionReason = runtime.endedBy === "after_20" ? "after_20" : "no_feasible_route";
+    return {
+      title: `${conversation.name || conversation.label} today explore`,
+      summary: runtime.endedBy === "after_20"
+        ? "Today's exploration window has ended. Start before 20:00 to generate a full route."
+        : "No feasible nearby route could be completed before 20:00 from the current location.",
+      completion_reason: runtime.completionReason
+    };
   }
+
+  runtime.endedBy = runtime.endedBy || "completed";
 
   return {
     title: `${conversation.name || conversation.label} 的今日探索`,
     summary: `围绕“${runtime.prompt || "探索"}”完成了 ${runtime.stops.length} 个节点的漫游。`,
     completion_reason: "fallback"
+  };
+}
+
+function buildExploreStepPayload(conversation, runtime, previousStopCount) {
+  const latestStop = getLatestExploreStop(runtime);
+  const advanced = runtime.stops.length > previousStopCount && latestStop;
+  const finished = Boolean(runtime.endedBy);
+
+  if (advanced) {
+    const remainingMinutes = getExploreRemainingMinutes(runtime);
+    const nextActionAt = latestStop.leaveTime || runtime.currentTime.toISOString();
+    return {
+      title: `${conversation.name || conversation.label} step explore`,
+      summary: `Next stop: ${latestStop.name}. Continue from that virtual location at ${nextActionAt}.`,
+      completion_reason: finished ? (runtime.completionReason || runtime.endedBy || "completed") : "step_completed",
+      phase: finished ? "completed" : "in_progress",
+      nextActionAt,
+      currentStopName: latestStop.name,
+      note: remainingMinutes > 0
+        ? `Virtual persona will stay until ${nextActionAt}. ${remainingMinutes} minutes remain before the day end window.`
+        : "Virtual persona has reached the stop and the exploration window is nearly exhausted."
+    };
+  }
+
+  return {
+    title: `${conversation.name || conversation.label} step explore`,
+    summary: finished
+      ? "No more feasible next stop could be planned within today's time window."
+      : "No feasible next stop was committed in this step.",
+    completion_reason: runtime.completionReason || runtime.endedBy || "no_feasible_route",
+    phase: "completed",
+    nextActionAt: "",
+    currentStopName: runtime.currentLocation?.name || "",
+    note: finished ? `Ended by ${runtime.endedBy || "no_feasible_route"}.` : ""
+  };
+}
+
+async function buildExploreSingleStepFallback(conversation, input, runtime) {
+  const searchPlan = await buildNearbySearchPlan(conversation);
+  const keywords = searchPlan.queries?.map((item) => item.keyword).filter(Boolean) || ["咖啡店", "书店"];
+
+  for (const keyword of keywords) {
+    if (isExploreLimitReached(runtime)) {
+      break;
+    }
+
+    const searchResult = await executeExploreTool(runtime, {
+      function: {
+        name: "search_nearby_shops",
+        arguments: JSON.stringify({ keyword, radius: runtime.defaultRadius, max_candidates: runtime.maxCandidatesPerSearch })
+      }
+    });
+
+    if (!searchResult.candidates.length) {
+      continue;
+    }
+
+    await executeExploreTool(runtime, {
+      function: {
+        name: "select_next_stop",
+        arguments: JSON.stringify({
+          candidate_id: searchResult.candidates[0].id,
+          reason: `Pick the nearest feasible candidate for keyword ${keyword}`
+        })
+      }
+    });
+
+    await executeExploreTool(runtime, {
+      function: {
+        name: "decide_dwell_time",
+        arguments: JSON.stringify({
+          minutes: getCandidateDwellMinutes(searchResult.candidates[0]),
+          reason: "Assign dwell time based on place type and remaining day budget."
+        })
+      }
+    });
+
+    const routeResult = await executeExploreTool(runtime, {
+      function: {
+        name: "plan_route_to_stop",
+        arguments: JSON.stringify({ mode: runtime.mode })
+      }
+    });
+
+    if (routeResult?.routeSegment) {
+      return;
+    }
+  }
+
+  runtime.endedBy = runtime.endedBy || (runtime.stops.length >= runtime.minStops ? "time_limit" : "no_candidates");
+  runtime.completionReason = runtime.completionReason || "no_feasible_route";
+}
+
+async function createExploreStepResult(store, conversationId, input) {
+  const conversation = store.conversations[conversationId];
+  if (!conversation) {
+    throw new Error("Conversation not found");
+  }
+
+  if (!input || typeof input.prompt !== "string" || !input.prompt.trim()) {
+    throw new Error("Explore prompt is required");
+  }
+
+  const previousEvent = input.continueFromSaved ? getTodayEvent(store, conversationId) : null;
+  const runtime = previousEvent
+    ? buildExploreRuntimeFromEvent(conversation, previousEvent, input)
+    : buildExploreRuntime(conversation, input);
+  const previousStopCount = runtime.stops.length;
+
+  if (runtime.currentTime.getTime() >= runtime.dayEndTime.getTime()) {
+    runtime.endedBy = runtime.stops.length ? "time_limit" : "after_20";
+    runtime.completionReason = runtime.endedBy;
+  } else if (DEEPSEEK_API_KEY) {
+    const tools = buildExploreTools();
+    const messages = [
+      { role: "system", content: buildExploreSingleStepSystemPrompt(conversation, runtime) },
+      { role: "user", content: `Explore request: ${runtime.prompt}` }
+    ];
+
+    for (let round = 0; round < EXPLORE_DEFAULTS.maxToolRounds; round += 1) {
+      const response = await fetch(`${DEEPSEEK_BASE_URL}/chat/completions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${DEEPSEEK_API_KEY}`
+        },
+        body: JSON.stringify({
+          model: DEEPSEEK_MODEL,
+          stream: false,
+          tool_choice: "auto",
+          tools,
+          messages
+        })
+      });
+
+      if (!response.ok) {
+        await buildExploreSingleStepFallback(conversation, input, runtime);
+        break;
+      }
+
+      const data = await response.json();
+      const message = data?.choices?.[0]?.message || {};
+      const toolCalls = Array.isArray(message.tool_calls) ? message.tool_calls : [];
+
+      if (!toolCalls.length) {
+        break;
+      }
+
+      messages.push({
+        role: "assistant",
+        content: message.content || "",
+        tool_calls: toolCalls
+      });
+
+      let stepCommitted = false;
+
+      for (const toolCall of toolCalls) {
+        if (isExploreLimitReached(runtime)) {
+          messages.push({
+            role: "tool",
+            tool_call_id: toolCall.id,
+            content: JSON.stringify({
+              halted: true,
+              reason: runtime.endedBy || "limit_reached",
+              stopCount: runtime.stops.length,
+              elapsedMinutes: getExploreElapsedMinutes(runtime),
+              remainingMinutes: getExploreRemainingMinutes(runtime)
+            })
+          });
+          continue;
+        }
+
+        let toolResult;
+        try {
+          toolResult = await executeExploreTool(runtime, toolCall);
+        } catch (error) {
+          toolResult = {
+            halted: true,
+            reason: runtime.endedBy || "tool_error",
+            message: error.message || "Explore tool failed",
+            stopCount: runtime.stops.length,
+            remainingMinutes: getExploreRemainingMinutes(runtime)
+          };
+        }
+
+        if (toolResult?.routeSegment) {
+          stepCommitted = true;
+        }
+
+        messages.push({
+          role: "tool",
+          tool_call_id: toolCall.id,
+          content: JSON.stringify(toolResult)
+        });
+      }
+
+      if (stepCommitted || runtime.endedBy) {
+        break;
+      }
+    }
+
+    if (runtime.stops.length === previousStopCount && !runtime.endedBy) {
+      await buildExploreSingleStepFallback(conversation, input, runtime);
+    }
+  } else {
+    await buildExploreSingleStepFallback(conversation, input, runtime);
+  }
+
+  const stepPayload = buildExploreStepPayload(conversation, runtime, previousStopCount);
+  const eventPayload = buildExploreEvent(runtime, {
+    title: stepPayload.title,
+    summary: stepPayload.summary,
+    completion_reason: stepPayload.completion_reason
+  });
+  eventPayload.note = stepPayload.note;
+  eventPayload.meta = {
+    ...(eventPayload.meta || {}),
+    phase: stepPayload.phase,
+    nextActionAt: stepPayload.nextActionAt,
+    currentStopName: stepPayload.currentStopName,
+    stopCount: runtime.stops.length
+  };
+
+  const event = saveTodayEvent(store, conversationId, eventPayload);
+  return {
+    event,
+    plan: event.plan,
+    summary: event.summary,
+    timeline: event.timeline || [],
+    meta: event.meta,
+    currentStop: getLatestExploreStop(runtime),
+    nextActionAt: stepPayload.nextActionAt,
+    isComplete: stepPayload.phase === "completed",
+    canContinue: stepPayload.phase === "in_progress"
   };
 }
 
@@ -1807,9 +2409,19 @@ async function createExploreResult(store, conversationId, input) {
   const runtime = buildExploreRuntime(conversation, input);
   let finalPayload = null;
 
-  if (!DEEPSEEK_API_KEY) {
+  if (runtime.startedAt.getTime() >= runtime.dayEndTime.getTime()) {
+    runtime.endedBy = "after_20";
+    runtime.completionReason = "after_20";
+    finalPayload = {
+      title: `${conversation.name || conversation.label} today explore`,
+      summary: "Today's exploration window has ended. Start before 20:00 to generate a full route.",
+      completion_reason: "after_20"
+    };
+  }
+
+  if (!finalPayload && !DEEPSEEK_API_KEY) {
     finalPayload = await buildExploreFallback(conversation, input, runtime);
-  } else {
+  } else if (!finalPayload) {
     const tools = buildExploreTools();
     const messages = [
       { role: "system", content: buildExploreSystemPrompt(conversation, runtime) },
@@ -1863,15 +2475,30 @@ async function createExploreResult(store, conversationId, input) {
             tool_call_id: toolCall.id,
             content: JSON.stringify({
               halted: true,
-              reason: runtime.stops.length >= runtime.maxStops ? "max_stops_reached" : "max_total_minutes_reached",
+              reason: runtime.endedBy || (runtime.stops.length >= runtime.maxStops ? "max_stops_reached" : "max_total_minutes_reached"),
               stopCount: runtime.stops.length,
-              elapsedMinutes: getExploreElapsedMinutes(runtime)
+              elapsedMinutes: getExploreElapsedMinutes(runtime),
+              remainingMinutes: getExploreRemainingMinutes(runtime)
             })
           });
           continue;
         }
 
-        const toolResult = await executeExploreTool(runtime, toolCall);
+        let toolResult;
+        try {
+          toolResult = await executeExploreTool(runtime, toolCall);
+        } catch (error) {
+          toolResult = {
+            halted: true,
+            reason: runtime.endedBy || "tool_error",
+            message: error.message || "Explore tool failed",
+            stopCount: runtime.stops.length,
+            remainingMinutes: getExploreRemainingMinutes(runtime)
+          };
+          if (!runtime.endedBy) {
+            runtime.endedBy = runtime.stops.length >= runtime.minStops ? "time_limit" : "no_candidates";
+          }
+        }
         messages.push({
           role: "tool",
           tool_call_id: toolCall.id,
@@ -1879,7 +2506,6 @@ async function createExploreResult(store, conversationId, input) {
         });
       }
 
-      const elapsedMinutes = getExploreElapsedMinutes(runtime);
       if (isExploreLimitReached(runtime)) {
         messages.push({
           role: "user",
@@ -1893,10 +2519,6 @@ async function createExploreResult(store, conversationId, input) {
     }
   }
 
-  if (!runtime.stops.length) {
-    throw new Error("Explore produced no stops");
-  }
-
   const eventPayload = buildExploreEvent(runtime, finalPayload);
   const event = saveTodayEvent(store, conversationId, eventPayload);
   const timeline = buildExploreTimeline(runtime);
@@ -1904,7 +2526,8 @@ async function createExploreResult(store, conversationId, input) {
     event,
     plan: event.plan,
     summary: event.summary,
-    timeline
+    timeline,
+    meta: event.meta
   };
 }
 
@@ -2145,6 +2768,17 @@ const server = http.createServer(async (request, response) => {
       const conversationId = decodeURIComponent(exploreMatch[1]);
       const body = await readBody(request);
       const payload = await createExploreResult(store, conversationId, body);
+      writeStore(store);
+      sendJson(response, 200, payload);
+      return;
+    }
+
+    const exploreStepMatch = pathname.match(/^\/api\/conversations\/([^/]+)\/explore-step$/);
+    if (request.method === "POST" && exploreStepMatch) {
+      const store = readStore();
+      const conversationId = decodeURIComponent(exploreStepMatch[1]);
+      const body = await readBody(request);
+      const payload = await createExploreStepResult(store, conversationId, body);
       writeStore(store);
       sendJson(response, 200, payload);
       return;

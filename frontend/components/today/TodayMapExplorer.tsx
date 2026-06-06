@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import {
   createConversation,
-  createExploreRouteResult,
+  createExploreStepResult,
   createNearbyRoutePlan,
   getAmapJsConfig,
   getBootstrap,
@@ -176,6 +176,8 @@ export function TodayMapExplorer({
   }, []);
 
   const routePoints = state.plan?.points?.length ? state.plan.points : [];
+  const latestStop = state.event?.stops?.length ? state.event.stops[state.event.stops.length - 1] : null;
+  const explorationInProgress = state.event?.meta?.phase === "in_progress";
   const routeMeta = state.plan
     ? `${state.plan.modeLabel} · ${formatDistance(state.plan.distance)} · ${formatDuration(state.plan.duration)}`
     : userLocation
@@ -191,6 +193,15 @@ export function TodayMapExplorer({
   const progressLabel = state.plan?.points?.length
     ? `路线 ${state.plan.points.length} 站`
     : `探索 ${fallbackProgress.current} / ${fallbackProgress.total}`;
+  const displayCurrentPlace = latestStop?.name || routePoints[routePoints.length - 1]?.name || currentPlace;
+  const displayNextPlace = state.event?.meta?.phase === "completed"
+    ? "探索完成"
+    : state.event?.meta?.nextActionAt
+      ? `停留至 ${formatClock(state.event.meta.nextActionAt)}`
+      : nextPlace;
+  const stepProgressLabel = typeof state.event?.meta?.stopCount === "number"
+    ? `已走 ${state.event.meta.stopCount} 站`
+    : progressLabel;
   const visualSummaryItems = [
     userLocation ? "已定位" : "未定位",
     state.nearbySearchPlan?.queries?.length ? `${state.nearbySearchPlan.queries.length} 组搜索词` : "",
@@ -436,27 +447,52 @@ export function TodayMapExplorer({
 
     try {
       setAgentStatus("准备探索");
-      pushAgentLog("开始探索", "正在确认当前位置并发送探索提示词。");
-      const nextLocation = userLocation || (await locateUser(true));
-      if (!nextLocation) {
-        throw new Error("请先定位到你的当前位置，再开始地图探索。");
+      const continueFromSaved = Boolean(
+        state.event?.meta?.phase === "in_progress"
+        && state.event?.prompt?.trim()
+        && state.event.prompt.trim() === prompt.trim()
+      );
+
+      let result: ExploreResult;
+      if (continueFromSaved) {
+        pushAgentLog("继续探索", "从虚拟人物当前所在地点继续决定下一站。");
+        result = await createExploreStepResult(state.conversationId, {
+          prompt: prompt.trim(),
+          continueFromSaved: true,
+          mode: state.plan?.mode || state.planner?.preferredMode || "walking",
+          minStops: 3,
+          maxCandidatesPerSearch: 6,
+          maxStops: 7,
+          searchRadius: 3000
+        });
+      } else {
+        pushAgentLog("开始探索", "先确认你的当前位置，再让 AI 只决定下一站。");
+        const nextLocation = userLocation || (await locateUser(true));
+        if (!nextLocation) {
+          throw new Error("请先定位到你的当前位置，再开始地图探索。");
+        }
+
+        const currentLocation = {
+          name: "我的位置",
+          longitude: nextLocation.lng,
+          latitude: nextLocation.lat,
+          location: `${nextLocation.lng},${nextLocation.lat}`
+        };
+
+        const { planningStartTime, dayEndTime } = buildExploreWindow();
+        result = await createExploreStepResult(state.conversationId, {
+          prompt: prompt.trim(),
+          mode: state.plan?.mode || state.planner?.preferredMode || "walking",
+          currentLocation,
+          planningStartTime,
+          dayEndTime,
+          minStops: 3,
+          maxCandidatesPerSearch: 6,
+          maxStops: 7,
+          searchRadius: 3000
+        });
       }
 
-      const currentLocation = {
-        name: "我的位置",
-        longitude: nextLocation.lng,
-        latitude: nextLocation.lat,
-        location: `${nextLocation.lng},${nextLocation.lat}`
-      };
-
-      const result = await createExploreRouteResult(state.conversationId, {
-        prompt: prompt.trim(),
-        mode: state.plan?.mode || state.planner?.preferredMode || "walking",
-        currentLocation,
-        maxCandidatesPerSearch: 6,
-        maxStops: 6,
-        searchRadius: 3000
-      });
       await persistExploreResult(result);
       setState((current) => ({
         ...current,
@@ -464,8 +500,13 @@ export function TodayMapExplorer({
         plan: result.plan,
         nearbyShops: result.event.nearbyShops || current.nearbyShops
       }));
-      setAgentStatus("探索完成");
-      pushAgentLog("探索完成", `${result.plan.points.length} 个站点，${formatDistance(result.plan.distance)}，${formatDuration(result.plan.duration)}。`);
+      setAgentStatus(result.isComplete ? "探索完成" : "已确定下一站");
+      pushAgentLog(
+        result.isComplete ? "探索完成" : "下一站已确定",
+        result.currentStop
+          ? `${result.currentStop.name}，停留至 ${formatClock(result.currentStop.nextActionAt || result.nextActionAt || "")}${result.nextActionAt ? `，届时从该点继续。` : ""}`
+          : (result.summary || "当前没有可继续的落脚点。")
+      );
     } catch (exploreError) {
       setError(toErrorMessage(exploreError));
       setAgentStatus("探索失败");
@@ -644,7 +685,7 @@ export function TodayMapExplorer({
     <section className="dashboard-card map-explorer-card">
       <div className="card-heading">
         <h2>城市地图</h2>
-        <span className="tag-pill">{progressLabel}</span>
+        <span className="tag-pill">{stepProgressLabel}</span>
       </div>
 
       <div className={mapReady ? "mini-map live-map is-live" : "mini-map live-map is-loading"}>
@@ -666,8 +707,8 @@ export function TodayMapExplorer({
       </div>
 
       <div className="route-grid">
-        <InfoItem label="当前位置" value={currentPlace} />
-        <InfoItem label="下一站" value={nextPlace} />
+        <InfoItem label="当前位置" value={displayCurrentPlace} />
+        <InfoItem label="下一步" value={displayNextPlace} />
       </div>
 
       <div className="waypoint-list">
@@ -742,7 +783,7 @@ export function TodayMapExplorer({
         {error ? <p className="console-error">{error}</p> : null}
         <div className="map-agent-actions">
           <button className="primary-button" type="button" onClick={() => void handleRunExplore()} disabled={busy || !state.conversationId}>
-            {busy ? "处理中..." : "开始地图探索"}
+            {busy ? "处理中..." : (explorationInProgress ? "继续前往下一站" : "开始地图探索")}
           </button>
           <Link
             className={state.conversationId ? "secondary-button" : "secondary-button is-disabled"}
@@ -936,11 +977,27 @@ function toNearbyRoutePoint(shop: NearbyShop, index: number): NearbyRoutePoint |
   };
 }
 
+function formatClock(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+}
+
 function formatDistance(value: number) {
   const num = Number(value || 0);
   if (!Number.isFinite(num) || num <= 0) return "-";
   if (num >= 1000) return `${(num / 1000).toFixed(1)} km`;
   return `${Math.round(num)} m`;
+}
+
+function buildExploreWindow() {
+  const planningStart = new Date();
+  const dayEnd = new Date(planningStart);
+  dayEnd.setHours(20, 0, 0, 0);
+  return {
+    planningStartTime: planningStart.toISOString(),
+    dayEndTime: dayEnd.toISOString()
+  };
 }
 
 function formatDuration(value: number) {
