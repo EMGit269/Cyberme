@@ -129,7 +129,7 @@ export default function FriendsPage() {
                 onImageError={() => markFailed(searchResult.id)}
                 action={
                   hasAddedFriend(searchResult.id) ? (
-                    <Link className="secondary-button full" href={`/friends/${searchResult.id}/chat`}>
+                    <Link className="secondary-button full" href={`/chat?friend=${encodeURIComponent(searchResult.id)}`}>
                       进入聊天
                     </Link>
                   ) : (
@@ -157,7 +157,7 @@ export default function FriendsPage() {
                     preview={getFriendConversationPreview(friend.id)}
                     action={
                       <>
-                        <Link className="primary-button full" href={`/friends/${friend.id}/chat`}>
+                        <Link className="primary-button full" href={`/chat?friend=${encodeURIComponent(friend.id)}`}>
                           聊天
                         </Link>
                         <button className="secondary-button full" type="button" onClick={() => handleRemoveFriend(friend.id)}>
@@ -187,14 +187,11 @@ export default function FriendsPage() {
                   onImageError={() => markFailed(friend.id)}
                   action={
                     <button
-                      className="secondary-button full"
+                      className="primary-button full"
                       type="button"
-                      onClick={() => {
-                        setSearchId(friend.cybermeId);
-                        setSearchMessage("已填入 ID，点击搜索后即可添加。");
-                      }}
+                      onClick={() => handleAddFriend(friend.id)}
                     >
-                      用 ID 添加
+                      添加好友
                     </button>
                   }
                   key={friend.id}

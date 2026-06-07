@@ -506,13 +506,6 @@ function SocialTab({ avatar }: { avatar: CyberAvatar }) {
       button: "进入聊天"
     },
     {
-      key: "map",
-      title: "城市地图规划",
-      description: "进入真实地图和路线页，查看今日事件与路线结果。",
-      href: "/map",
-      button: "打开地图"
-    },
-    {
       key: "friends",
       title: "朋友广场",
       description: "看看别人的城市动态和路线灵感。",
@@ -542,14 +535,13 @@ function SocialTab({ avatar }: { avatar: CyberAvatar }) {
 
       <div className="feature-grid social-feature-grid">
         {features.map((feature) => (
-          <section className="feature-card social-feature-card" key={feature.key}>
-            <h2>{feature.title}</h2>
+          <Link className="feature-card feature-card-link social-feature-card" href={feature.href} key={feature.key}>
+            <div className="feature-card-head">
+              <h2>{feature.title}</h2>
+            </div>
             <p>{feature.description}</p>
-            <span className="soon-pill">{feature.key === "chat" || feature.key === "map" ? "已开放" : "即将开放"}</span>
-            <Link className="secondary-button full" href={feature.href}>
-              {feature.button}
-            </Link>
-          </section>
+            <span className="feature-card-entry">{feature.button}</span>
+          </Link>
         ))}
       </div>
     </div>
@@ -564,6 +556,8 @@ function FeaturesTab() {
     { key: "history", title: "历史日志", description: "查看过去的本地日志记录。", href: "/history" },
     { key: "memory", title: "记忆档案", description: "预留给长期记忆与情绪关键词。", href: "/memory" }
   ];
+  const emotionFeature = features.find((feature) => feature.key === "emotion")!;
+  const otherFeatures = features.filter((feature) => feature.key !== "emotion");
 
   return (
     <div className="main-tab-panel">
@@ -573,19 +567,31 @@ function FeaturesTab() {
         <p className="page-subtitle">把更完整的前端页面整合进来，同时保留真实聊天和地图链路。</p>
       </div>
 
-      <div className="feature-grid">
-        {features.map((feature) => (
-          <section className="feature-card" key={feature.key}>
-            <h2>{feature.title}</h2>
-            <p>{feature.description}</p>
-            <span className="soon-pill">
-              {feature.key === "map" || feature.key === "achievements" || feature.key === "emotion" ? "已开放" : "即将开放"}
-            </span>
-            <Link className="secondary-button full" href={feature.href}>
-              进入
+      <div className="feature-hub-layout">
+        <Link className="feature-card feature-card-link feature-card-hero" href={emotionFeature.href}>
+          <span className="feature-card-kicker">TODAY FEELING</span>
+          <div className="feature-card-head">
+            <h2>{emotionFeature.title}</h2>
+          </div>
+          <p>{emotionFeature.description}</p>
+          <div className="feature-card-highlight">
+            <strong>今日情绪曲线</strong>
+            <span>查看距离感、情绪波动和今天留下来的感受痕迹。</span>
+          </div>
+          <span className="feature-card-entry">进入页面</span>
+        </Link>
+
+        <div className="feature-grid feature-grid-quad">
+          {otherFeatures.map((feature) => (
+            <Link className="feature-card feature-card-link" href={feature.href} key={feature.key}>
+              <div className="feature-card-head">
+                <h2>{feature.title}</h2>
+              </div>
+              <p>{feature.description}</p>
+              <span className="feature-card-entry">点击进入</span>
             </Link>
-          </section>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -2,12 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent } from "react";
 import { createConversation, getBootstrap, getConversation, sendMessage } from "@/lib/api";
 import {
   generateMockFriendReply,
   getAddedFriendsWithDetails,
   getFriendChatHistory,
+  getMockFriendById,
   saveFriendChatHistory,
   type AddedFriendWithDetails,
   type FriendChatMessage
@@ -39,6 +41,7 @@ const initialState: ChatState = {
 const TIMESTAMP_INTERVAL_MS = 15 * 60 * 1000;
 
 export function ChatPageClient() {
+  const searchParams = useSearchParams();
   const [state, setState] = useState<ChatState>(initialState);
   const [composerValue, setComposerValue] = useState("");
   const [error, setError] = useState("");
@@ -51,7 +54,7 @@ export function ChatPageClient() {
   const messageScrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const seed = buildConversationSeed();
+    const seed = buildChatSeed(searchParams.get("friend"));
     setPersona(seed?.persona || null);
     setAvatarProfile(seed?.avatarProfile || null);
     setFriendCards(getAddedFriendsWithDetails());
@@ -59,7 +62,7 @@ export function ChatPageClient() {
     startTransition(() => {
       void bootstrapChat(seed);
     });
-  }, []);
+  }, [searchParams]);
 
   useEffect(() => {
     function syncFriendCards() {
@@ -374,6 +377,26 @@ export function ChatPageClient() {
       </section>
     </main>
   );
+}
+
+function buildChatSeed(friendId: string | null) {
+  if (friendId) {
+    const friend = getMockFriendById(friendId);
+    if (friend) {
+      return {
+        friendId: friend.id,
+        label: friend.displayName,
+        name: friend.displayName,
+        avatar: friend.displayName.slice(0, 1).toUpperCase(),
+        avatarName: friend.displayName,
+        statusText: `${friend.city} · ${friend.archetype} · ${friend.mood}`,
+        persona: null,
+        avatarProfile: null
+      };
+    }
+  }
+
+  return buildConversationSeed();
 }
 
 function toSummary(conversation: ConversationDetail): ConversationSummary {
