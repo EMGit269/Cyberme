@@ -1016,6 +1016,10 @@ button {
   margin-top: 12px;
 }
 
+.waypoint-list.compact {
+  margin-top: 0;
+}
+
 .map-explorer-card {
   display: grid;
   gap: 14px;
@@ -1064,12 +1068,13 @@ button {
   position: absolute;
   right: 18px;
   bottom: 18px;
-  max-width: 320px;
-  border: 1px solid rgba(254, 228, 92, 0.4);
-  border-radius: 16px;
-  padding: 12px 14px;
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 14px 32px rgba(254, 228, 92, 0.16);
+  max-width: 260px;
+  border: 1px solid rgba(254, 228, 92, 0.48);
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 10px 24px rgba(31, 41, 51, 0.12);
+  backdrop-filter: blur(10px);
 }
 
 .map-overlay-copy strong,
@@ -1081,21 +1086,116 @@ button {
   display: block;
   color: var(--text-strong);
   font-size: 13px;
+  line-height: 1.35;
 }
 
 .map-overlay-copy p {
-  margin-top: 6px;
+  margin-top: 2px;
   color: var(--text-soft);
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.4;
 }
 
 .map-overlay-copy span {
-  display: block;
-  margin-top: 8px;
-  color: #92400e;
+  display: none;
+}
+
+.map-summary-card {
+  display: grid;
+  gap: 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: 20px;
+  padding: 18px;
+  background: linear-gradient(180deg, rgba(255, 247, 199, 0.7) 0%, var(--bg-card) 100%);
+  box-shadow: var(--shadow-card);
+}
+
+.map-summary-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.map-summary-head h3,
+.map-summary-copy,
+.map-summary-kicker,
+.map-summary-section-label,
+.map-summary-alert {
+  margin: 0;
+}
+
+.map-summary-kicker {
+  color: #d9b800;
   font-size: 11px;
-  line-height: 1.45;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.map-summary-head h3 {
+  margin-top: 4px;
+  color: var(--text-strong);
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.map-summary-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.map-summary-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid rgba(254, 228, 92, 0.88);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.map-summary-copy {
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.map-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.map-summary-item {
+  min-height: 104px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.map-summary-section {
+  display: grid;
+  gap: 10px;
+}
+
+.map-summary-section-label {
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.map-summary-alert {
+  padding: 12px 14px;
+  border: 1px solid rgba(245, 158, 11, 0.22);
+  border-radius: 14px;
+  background: rgba(254, 228, 92, 0.16);
+  color: #92400e;
+  font-size: 12px;
+  line-height: 1.55;
 }
 
 .map-agent-panel {
@@ -1588,6 +1688,35 @@ button {
   gap: 12px;
 }
 
+.friend-search-card,
+.friend-chat-profile,
+.friend-chat-window {
+  display: grid;
+  gap: 14px;
+}
+
+.friend-search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px;
+  gap: 10px;
+  align-items: center;
+}
+
+.friend-search-message,
+.friend-id-line {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.embedded-friend-card {
+  border: 1px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 14px;
+  background: var(--bg-soft);
+}
+
 .friend-card {
   display: grid;
   grid-template-columns: 92px 1fr;
@@ -1616,6 +1745,63 @@ button {
   min-height: 40px;
   border-radius: 12px;
   font-size: 13px;
+}
+
+.friend-chat-frame {
+  width: min(100%, 880px);
+}
+
+.friend-chat-window {
+  min-height: 520px;
+}
+
+.friend-message-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 320px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.friend-message {
+  display: grid;
+  gap: 6px;
+  align-self: flex-start;
+  max-width: min(100%, 580px);
+}
+
+.friend-message.user {
+  align-self: flex-end;
+}
+
+.friend-message span {
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.friend-message p {
+  margin: 0;
+  border: 1px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 12px 14px;
+  background: var(--bg-soft);
+  color: var(--text-main);
+  line-height: 1.65;
+}
+
+.friend-message.user p {
+  border-color: var(--border-yellow);
+  background: #fff7c7;
+}
+
+.friend-chat-input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px 120px;
+  gap: 10px;
+  align-items: center;
 }
 
 .placeholder-feature-card {
@@ -2187,6 +2373,61 @@ button {
   .chat-window {
     min-height: 420px;
   }
+
+  .polaroid-section {
+    min-height: 620px;
+  }
+
+  .polaroid-deck {
+    max-width: 900px;
+    min-height: 560px;
+  }
+
+  .polaroid-card {
+    flex-direction: row;
+    gap: 18px;
+    padding: 16px 22px 18px 16px;
+  }
+
+  .polaroid-image-wrap {
+    width: 58%;
+    height: 100%;
+    min-height: 420px;
+    flex: 0 0 58%;
+    aspect-ratio: auto;
+  }
+
+  .polaroid-caption {
+    width: 42%;
+    padding: 12px 0 0;
+  }
+
+  .polaroid-title-row {
+    display: block;
+  }
+
+  .polaroid-mood-pill {
+    margin-top: 12px;
+  }
+
+  .polaroid-place-title {
+    font-size: 28px;
+  }
+
+  .polaroid-diary-text {
+    max-height: 260px;
+    font-size: 16px;
+    line-height: 1.78;
+  }
+
+  .polaroid-prompt {
+    max-height: 54px;
+  }
+
+  .polaroid-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 @media (min-width: 1200px) {
@@ -2217,6 +2458,7 @@ button {
   .dense .option-grid,
   .context-grid,
   .route-grid,
+  .map-summary-grid,
   .map-agent-actions,
   .feature-grid,
   .social-status-card,
@@ -2264,6 +2506,11 @@ button {
     grid-template-columns: 1fr;
   }
 
+  .friend-search-row,
+  .friend-chat-input-row {
+    grid-template-columns: 1fr;
+  }
+
   .social-avatar-mini,
   .chat-avatar,
   .friend-avatar {
@@ -2285,6 +2532,127 @@ button {
     bottom: 12px;
     left: 12px;
     max-width: none;
+  }
+
+  .map-summary-head {
+    flex-direction: column;
+  }
+
+  .map-summary-badges {
+    justify-content: flex-start;
+  }
+
+  .map-summary-head h3 {
+    font-size: 24px;
+  }
+}
+
+@media (max-width: 720px) {
+  .polaroid-card {
+    flex-direction: column;
+    gap: 0;
+    padding: 12px 12px 18px;
+  }
+
+  .polaroid-image-wrap {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    flex: 0 0 auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .polaroid-caption {
+    width: 100%;
+    padding: 18px 8px 0;
+  }
+
+  .polaroid-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .journal-map {
+    min-height: 430px;
+  }
+
+  .journal-route-line {
+    inset: 80px 68px 110px;
+  }
+
+  .journal-map-point {
+    max-width: 150px;
+  }
+
+  .journal-map-point.point-1 { left: 5%; top: 70%; }
+  .journal-map-point.point-2 { left: 6%; top: 34%; }
+  .journal-map-point.point-3 { left: 37%; top: 56%; }
+  .journal-map-point.point-4 { right: 6%; top: 30%; }
+  .journal-map-point.point-5 { right: 5%; top: 73%; }
+
+  .journal-action-row,
+  .complete-actions,
+  .journal-complete-grid,
+  .archive-grid,
+  .dex-grid,
+  .route-history-metrics,
+  .friend-search-row,
+  .embedded-friend-card,
+  .friend-chat-profile,
+  .friend-chat-input-row,
+  .journal-achievement-inline {
+    grid-template-columns: 1fr;
+  }
+
+  .journal-friend-drop-card {
+    grid-template-columns: 1fr;
+  }
+
+  .polaroid-section {
+    min-height: 720px;
+  }
+
+  .polaroid-progress-row {
+    flex-direction: column;
+  }
+
+  .progress-dots {
+    padding-top: 0;
+  }
+
+  .polaroid-deck {
+    max-width: 100%;
+    min-height: 760px;
+  }
+
+  .polaroid-card {
+    padding: 12px 12px 18px;
+  }
+
+  .polaroid-place-title {
+    font-size: 20px;
+  }
+
+  .polaroid-mood-pill {
+    margin-top: 8px;
+  }
+
+  .polaroid-diary-text {
+    max-height: 138px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .polaroid-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .polaroid-actions .primary-button,
+  .polaroid-actions .secondary-button {
+    min-height: 52px;
+    font-size: 14px;
   }
 }
 
@@ -2995,6 +3363,418 @@ button {
   justify-content: space-between;
   gap: 14px;
   flex: 0 0 auto;
+}
+
+.journal-overview-card,
+.journal-complete-card,
+.emotion-journal-card {
+  gap: 16px;
+}
+
+.journal-map {
+  position: relative;
+  min-height: 300px;
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at top left, rgba(254, 228, 92, 0.18), transparent 34%),
+    linear-gradient(180deg, rgba(255, 247, 199, 0.82) 0%, rgba(255, 255, 255, 0.96) 100%);
+}
+
+.journal-route-line {
+  position: absolute;
+  inset: 74px 78px 74px;
+  border: 3px dashed rgba(217, 184, 0, 0.46);
+  border-radius: 999px;
+  transform: rotate(-6deg);
+}
+
+.journal-map-point {
+  position: absolute;
+  display: grid;
+  gap: 6px;
+  max-width: 132px;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid rgba(217, 184, 0, 0.18);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 10px 24px rgba(31, 41, 51, 0.08);
+}
+
+.journal-map-point span {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  color: #3a2f00;
+  background: var(--brand-yellow);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.journal-map-point strong {
+  color: var(--text-strong);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.journal-map-point.point-1 { left: 7%; top: 63%; }
+.journal-map-point.point-2 { left: 22%; top: 36%; }
+.journal-map-point.point-3 { left: 43%; top: 59%; }
+.journal-map-point.point-4 { right: 18%; top: 32%; }
+.journal-map-point.point-5 { right: 8%; top: 64%; }
+
+.journal-map-avatar {
+  position: absolute;
+  right: 50%;
+  bottom: 24px;
+  transform: translateX(50%);
+}
+
+.journal-action-row,
+.complete-actions,
+.journal-complete-grid,
+.archive-grid,
+.dex-grid,
+.route-history-metrics,
+.friend-search-row,
+.embedded-friend-card,
+.friend-chat-profile,
+.friend-chat-input-row,
+.journal-achievement-inline {
+  display: grid;
+  gap: 12px;
+}
+
+.journal-action-row,
+.complete-actions,
+.friend-search-row,
+.friend-chat-input-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.journal-complete-grid,
+.route-history-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.archive-grid,
+.dex-grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.archive-card,
+.dex-card,
+.route-history-card {
+  display: grid;
+  gap: 10px;
+}
+
+.archive-image-wrap,
+.dex-image-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 247, 199, 0.72) 0%, rgba(255, 255, 255, 0.96) 100%);
+}
+
+.archive-image-wrap {
+  height: 190px;
+}
+
+.dex-image-wrap {
+  height: 160px;
+}
+
+.archive-image-wrap img,
+.dex-image-wrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.journal-place-placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  padding: 18px;
+  color: var(--text-main);
+  background:
+    linear-gradient(rgba(254, 228, 92, 0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(254, 228, 92, 0.2) 1px, transparent 1px),
+    linear-gradient(180deg, rgba(255, 247, 199, 0.76) 0%, rgba(255, 255, 255, 0.96) 100%);
+  background-size: 18px 18px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.journal-place-list,
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.journal-achievement-inline {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid rgba(217, 184, 0, 0.16);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 247, 199, 0.86) 0%, rgba(255, 255, 255, 0.96) 100%);
+}
+
+.journal-toast {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(217, 184, 0, 0.16);
+  border-radius: 16px;
+  color: var(--text-strong);
+  background: linear-gradient(180deg, rgba(255, 247, 199, 0.9) 0%, rgba(255, 255, 255, 0.96) 100%);
+  box-shadow: 0 10px 24px rgba(31, 41, 51, 0.08);
+}
+
+.journal-friend-drop-card {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 14px;
+  border: 1px solid rgba(217, 184, 0, 0.16);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 247, 199, 0.86) 0%, rgba(255, 255, 255, 0.96) 100%);
+}
+
+.journal-friend-drop-card h3,
+.journal-friend-drop-card strong {
+  margin: 0;
+}
+
+.polaroid-section {
+  min-height: 700px;
+}
+
+.polaroid-progress-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.polaroid-progress-row h2 {
+  margin: 6px 0 0;
+}
+
+.progress-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.progress-dots .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  transition: transform 220ms ease, background-color 220ms ease, box-shadow 220ms ease;
+}
+
+.progress-dots .dot.active {
+  background: var(--brand-yellow);
+  transform: scale(1.18);
+  box-shadow: 0 0 0 4px rgba(254, 228, 92, 0.24);
+}
+
+.progress-dots .dot.done {
+  background: var(--brand-yellow-dark);
+}
+
+.progress-dots .dot.pending {
+  background: rgba(31, 41, 51, 0.12);
+}
+
+.polaroid-deck {
+  position: relative;
+  width: 100%;
+  max-width: 980px;
+  min-height: 620px;
+  margin: 0 auto;
+  perspective: 1200px;
+}
+
+.polaroid-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: row;
+  gap: 18px;
+  border: 1px solid rgba(31, 41, 51, 0.06);
+  border-radius: 18px;
+  padding: 16px 22px 18px 16px;
+  color: var(--text-main);
+  background: #ffffff;
+  box-shadow:
+    0 18px 36px rgba(31, 41, 51, 0.14),
+    0 4px 12px rgba(31, 41, 51, 0.08);
+  transform-origin: center bottom;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms ease,
+    filter 320ms ease;
+  will-change: transform, opacity;
+}
+
+.polaroid-card.leaving {
+  pointer-events: none;
+}
+
+.polaroid-card.active {
+  animation: polaroidAppear 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.polaroid-image-wrap {
+  width: 54%;
+  height: 100%;
+  min-height: 420px;
+  flex: 0 0 54%;
+  aspect-ratio: auto;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--brand-yellow-light);
+}
+
+.polaroid-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.polaroid-image-placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  place-items: center;
+  padding: 22px;
+  color: var(--text-main);
+  background:
+    linear-gradient(rgba(254, 228, 92, 0.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(254, 228, 92, 0.28) 1px, transparent 1px),
+    var(--brand-yellow-light);
+  background-size: 20px 20px;
+  text-align: center;
+  font-weight: 900;
+}
+
+.polaroid-image-placeholder small {
+  display: block;
+  margin-top: 8px;
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.polaroid-caption {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  width: 46%;
+  padding: 12px 0 0;
+}
+
+.polaroid-title-row {
+  display: block;
+}
+
+.polaroid-index {
+  margin: 0 0 4px;
+  color: #d9b800;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+}
+
+.polaroid-place-title {
+  margin: 0;
+  color: #1f2933;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.polaroid-mood-pill {
+  display: inline-flex;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  margin-top: 12px;
+  padding: 5px 10px;
+  color: #1f2933;
+  background: rgba(254, 228, 92, 0.32);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.polaroid-diary-text {
+  max-height: 190px;
+  overflow-y: auto;
+  margin: 14px 0 0;
+  padding-right: 4px;
+  color: #4b5563;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.polaroid-prompt {
+  max-height: 42px;
+  overflow: hidden;
+  margin: 10px 0 0;
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.polaroid-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.polaroid-actions .primary-button,
+.polaroid-actions .secondary-button {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 14px;
+  border-radius: 18px;
+  font-size: 15px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.polaroid-actions .primary-button.full,
+.polaroid-actions .secondary-button.full {
+  width: 100%;
+}
+
+@keyframes polaroidAppear {
+  from {
+    opacity: 0.75;
+    transform: translateX(28px) translateY(16px) scale(0.96) rotate(2deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(-1deg);
+  }
 }
 
 .message-stack {

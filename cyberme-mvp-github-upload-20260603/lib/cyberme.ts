@@ -83,6 +83,7 @@ export type CyberAvatar = {
   avatar_id: string;
   persona_id: string;
   user_id: string;
+  cybermeId: string;
   display_name: string;
   status_line: string;
   archetype_id: number;
@@ -267,6 +268,16 @@ export async function copyToClipboard(text: string) {
   textarea.select();
   document.execCommand("copy");
   document.body.removeChild(textarea);
+}
+
+export function generateCyberMeId() {
+  return Math.floor(Math.random() * 100000000)
+    .toString()
+    .padStart(8, "0");
+}
+
+export function validateCyberMeId(id: string) {
+  return /^\d{8}$/.test(id);
 }
 
 export function buildStoredAnswers(rawAnswers: Record<string, string | string[]>) {
@@ -456,6 +467,11 @@ CyberMe 的行动路线需要有情绪逻辑，既符合用户 **${display("life
 }
 
 export function buildCyberAvatar(personaSnapshot: PersonaSnapshot): CyberAvatar {
+  const existingAvatar = loadFromLocalStorage<CyberAvatar>(STORAGE_KEYS.cyberAvatar);
+  const cybermeId =
+    existingAvatar?.persona_id === personaSnapshot.persona_id && existingAvatar.cybermeId
+      ? existingAvatar.cybermeId
+      : generateCyberMeId();
   const nickname = personaSnapshot.basic_identity.nickname?.trim();
   const city = personaSnapshot.city_bias.base_city || "城市";
   const relationship = personaSnapshot.basic_identity.avatar_relationship;
@@ -470,10 +486,11 @@ export function buildCyberAvatar(personaSnapshot: PersonaSnapshot): CyberAvatar 
     game_character: `探索任务已启动，${city}地图正在发光。`
   };
 
-  return {
+  const cyberAvatar: CyberAvatar = {
     avatar_id: `avatar_${Date.now()}`,
     persona_id: personaSnapshot.persona_id,
     user_id: personaSnapshot.user_id,
+    cybermeId,
     display_name: displayName,
     status_line: relationshipLine[relationship] ?? relationshipLine.city_proxy,
     archetype_id: selectedArchetype.id,
@@ -488,6 +505,9 @@ export function buildCyberAvatar(personaSnapshot: PersonaSnapshot): CyberAvatar 
     tone_summary: `CyberMe 会用${display("voice", personaSnapshot.tone_style.voice)}的方式，以简洁中文和你对话。`,
     created_at: new Date().toISOString()
   };
+
+  saveToLocalStorage(STORAGE_KEYS.cyberAvatar, cyberAvatar);
+  return cyberAvatar;
 }
 
 export function selectAvatarArchetype(personaSnapshot: PersonaSnapshot): AvatarArchetype {

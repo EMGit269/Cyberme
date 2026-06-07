@@ -3,13 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { CyberBackdrop } from "@/components/CyberBackdrop";
 import {
   CyberAvatar,
   PersonaSnapshot,
   STORAGE_KEYS,
   buildCyberAvatar,
+  copyToClipboard,
   display,
   saveToLocalStorage
 } from "@/lib/cyberme";
@@ -20,6 +21,7 @@ import {
   generateDailyStory,
   getCyberMeProfile,
   getExploreButtonText,
+  hasCompletedTodayExploration,
   getTodayContext
 } from "@/lib/cybermeApi";
 
@@ -35,6 +37,7 @@ const mockAvatar: CyberAvatar = {
   avatar_id: "mock_avatar",
   persona_id: "mock_persona",
   user_id: "mock_user",
+  cybermeId: "00000001",
   display_name: "CyberMe-01",
   status_line: "正在城市的夜色里替你收集城市碎片。",
   archetype_id: 2,
@@ -57,6 +60,7 @@ export default function MainAppPage() {
   const [avatar, setAvatar] = useState<CyberAvatar>(mockAvatar);
   const [todayContext, setTodayContext] = useState<TodayContext>(() => getTodayContext(null));
   const [dailyStory, setDailyStory] = useState<DailyStory>(() => generateDailyStory(null, getTodayContext(null)));
+  const [todayExplorationCompleted, setTodayExplorationCompleted] = useState(false);
   const [modal, setModal] = useState<ModalState>({ type: "none" });
 
   useEffect(() => {
@@ -69,16 +73,22 @@ export default function MainAppPage() {
     setAvatar(nextAvatar);
     setTodayContext(context);
     setDailyStory(generateDailyStory(profile.persona, context));
+    setTodayExplorationCompleted(hasCompletedTodayExploration(context.date));
   }, []);
 
-  const exploreButtonText = useMemo(() => getExploreButtonText(), []);
+  const exploreButtonText = todayExplorationCompleted ? "查看今日情况" : getExploreButtonText(todayContext.date);
 
   function handleExploreAction() {
+    if (todayExplorationCompleted) {
+      router.push("/journal/today?mode=normal&view=complete");
+      return;
+    }
+
     if (new Date().getHours() < 21) {
       setModal({ type: "endExplore" });
       return;
     }
-    router.push("/journal/today");
+    router.push("/journal/today?mode=normal");
   }
 
   function goToFeature() {
@@ -118,7 +128,7 @@ export default function MainAppPage() {
         ) : null}
       </section>
 
-      <ComingSoonModal modal={modal} onClose={() => setModal({ type: "none" })} onConfirmEnd={() => router.push("/journal/today")} onConfirmClear={handleClearData} />
+      <ComingSoonModal modal={modal} onClose={() => setModal({ type: "none" })} onConfirmEnd={() => router.push("/journal/today?mode=early")} onConfirmClear={handleClearData} />
     </main>
   );
 }
@@ -299,9 +309,9 @@ function FeaturesTab({ onFeatureClick }: { onFeatureClick: (featureKey: string) 
   const features = [
     { key: "achievements", icon: "✦", title: "城市成就", description: "查看 CyberMe 在每日探索中收集到的成就徽章。", href: "/achievements" },
     { key: "emotion", icon: "◒", title: "情绪系统", description: "对比 CyberMe 今天在城市里的情绪状态，和你现实生活中的心情状态。", href: "/emotion" },
-    { key: "wardrobe", icon: "◈", title: "分身换装", description: "为你的 CyberMe 更换衣服、配饰和不同赛博风格。", href: "/wardrobe" },
-    { key: "memory", icon: "▣", title: "记忆档案", description: "未来可以查看 CyberMe 保存的长期城市记忆和情绪关键词。", href: "/memory" },
-    { key: "city-dex", icon: "⌖", title: "城市图鉴", description: "未来可以收藏去过的地点、隐藏路线和城市碎片。", href: "/city-dex" }
+    { key: "wardrobe", icon: "◈", title: "分身换装", description: "为你的 CyberMe 更换衣服、配饰和不同赛博风格。", href: "/wardrobe", open: false },
+    { key: "memory", icon: "▣", title: "记忆档案", description: "查看 CyberMe 收藏的长期城市记忆、地点片段和情绪关键词。", href: "/memory", open: true },
+    { key: "city-dex", icon: "⌖", title: "城市图鉴", description: "查看已点亮的地点、隐藏路线和城市碎片。", href: "/city-dex", open: true }
   ];
 
   return (
@@ -313,7 +323,7 @@ function FeaturesTab({ onFeatureClick }: { onFeatureClick: (featureKey: string) 
             <span className="feature-icon">{feature.icon}</span>
             <h2>{feature.title}</h2>
             <p>{feature.description}</p>
-            <span className="soon-pill">{feature.key === "achievements" || feature.key === "emotion" ? "已开放" : "即将开放"}</span>
+            <span className="soon-pill">{feature.open === false ? "即将开放" : "已开放"}</span>
             {feature.href ? (
               <Link className="secondary-button full" href={feature.href}>进入</Link>
             ) : (
@@ -341,6 +351,14 @@ function ProfileTab({
   onAbout: () => void;
   onClearData: () => void;
 }) {
+  const [idCopied, setIdCopied] = useState(false);
+
+  async function handleCopyCyberMeId() {
+    await copyToClipboard(avatar.cybermeId);
+    setIdCopied(true);
+    window.setTimeout(() => setIdCopied(false), 1600);
+  }
+
   if (!persona) {
     return (
       <div className="main-tab-panel">
@@ -362,9 +380,17 @@ function ProfileTab({
           <Image src={avatar.avatar_image} alt={avatar.archetype_name} width={120} height={120} />
         </div>
         <h2>{avatar.display_name}</h2>
+        <div className="cyberme-id-card compact-id-card">
+          <div>
+            <span>CyberMe ID</span>
+            <strong>{avatar.cybermeId}</strong>
+          </div>
+          <button type="button" onClick={handleCopyCyberMeId}>{idCopied ? "已复制" : "复制 ID"}</button>
+        </div>
         <p className="status-line">{avatar.status_line}</p>
         <div className="stats-grid">
           <InfoItem label="形象名称" value={avatar.archetype_name} />
+          <InfoItem label="CyberMe ID" value={avatar.cybermeId} />
           <InfoItem label="默认城市" value={persona.basic_identity.base_city || "未填写"} />
           <InfoItem label="用户称呼" value={persona.basic_identity.nickname || "未填写"} />
           <InfoItem label="MBTI" value={persona.basic_identity.mbti || "未填写"} />
@@ -394,11 +420,11 @@ function ProfileTab({
 
       <section className="dashboard-card">
         <div className="card-heading">
-          <h2>历史日志</h2>
-          <span className="soon-pill">占位</span>
+          <h2>历史路线</h2>
+          <span className="soon-pill">路线档案</span>
         </div>
-        <p className="soft-note">查看 CyberMe 过去的城市探索记录和晚间日志。</p>
-        <Link className="secondary-button full" href="/history">进入历史日志</Link>
+        <p className="soft-note">查看 CyberMe 过去的城市探索路线、地点收藏和晚间日志片段。</p>
+        <Link className="secondary-button full" href="/history">进入历史路线</Link>
       </section>
 
       <section className="dashboard-card settings-card">

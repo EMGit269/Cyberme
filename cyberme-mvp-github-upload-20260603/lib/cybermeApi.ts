@@ -44,10 +44,28 @@ export type CyberMeProfile = {
 };
 
 const weekdayNames = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+const DAILY_JOURNALS_KEY = "cyberme_daily_journals";
+const ROUTE_HISTORY_KEY = "cyberme_route_history";
+
+type StoredDailyJournalState = {
+  date: string;
+  savedToHistory?: boolean;
+};
+
+type StoredRouteHistoryState = {
+  date: string;
+};
+
+export function getLocalDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
 export function getTodayContext(personaSnapshot?: PersonaSnapshot | null): TodayContext {
   const now = new Date();
-  const date = now.toISOString().slice(0, 10);
+  const date = getLocalDateKey(now);
 
   return {
     date,
@@ -158,8 +176,17 @@ export function clearCyberMeLocalData() {
   window.localStorage.removeItem(STORAGE_KEYS.cyberAvatar);
 }
 
-export function getExploreButtonText() {
+export function hasCompletedTodayExploration(date = getLocalDateKey()) {
+  const journals = loadFromLocalStorage<StoredDailyJournalState[]>(DAILY_JOURNALS_KEY) ?? [];
+  const history = loadFromLocalStorage<StoredRouteHistoryState[]>(ROUTE_HISTORY_KEY) ?? [];
+
+  return journals.some((journal) => journal.date === date && journal.savedToHistory) || history.some((route) => route.date === date);
+}
+
+export function getExploreButtonText(date = getLocalDateKey()) {
+  if (hasCompletedTodayExploration(date)) return "查看今日情况";
+
   const hour = new Date().getHours();
   if (hour < 21) return "提前结束探索";
-  return "查看今日日志";
+  return "查看今日探索";
 }

@@ -32,11 +32,12 @@ export default function LoginPage() {
       <section className="phone-frame welcome-content">
         <p className="eyebrow">ACCOUNT ACCESS</p>
         <h1 className="brand-title" style={{ fontSize: "clamp(40px, 11vw, 60px)" }}>
-          登录
+          CyberMe
         </h1>
-        <p className="brand-subtitle">
-          {currentAccount ? `当前已登录：${currentAccount.name}` : "登录后继续你的虚拟人物、对话和地图探索。"}
+        <p className="page-subtitle" style={{ marginTop: 12, marginBottom: 0, fontWeight: 800 }}>
+          登录
         </p>
+        {currentAccount ? <p className="brand-subtitle">当前已登录：{currentAccount.name}</p> : null}
 
         <form className="question-card" style={{ width: "100%", maxWidth: 480, textAlign: "left" }} onSubmit={handleSubmit}>
           <label className="field-label">

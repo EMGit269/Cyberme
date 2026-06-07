@@ -20,6 +20,7 @@ export default function AvatarResultPage() {
   const [avatar, setAvatar] = useState<CyberAvatar | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [idCopied, setIdCopied] = useState(false);
 
   useEffect(() => {
     const storedPersona = loadFromLocalStorage<PersonaSnapshot>(STORAGE_KEYS.personaSnapshot);
@@ -35,6 +36,13 @@ export default function AvatarResultPage() {
     await copyToClipboard(persona.profilePrompt);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);
+  }
+
+  async function handleCopyId() {
+    if (!avatar?.cybermeId) return;
+    await copyToClipboard(avatar.cybermeId);
+    setIdCopied(true);
+    window.setTimeout(() => setIdCopied(false), 1600);
   }
 
   return (
@@ -75,6 +83,13 @@ export default function AvatarResultPage() {
 
             <section className="identity-card">
               <h2>{avatar.display_name}</h2>
+              <div className="cyberme-id-card">
+                <div>
+                  <span>CyberMe ID</span>
+                  <strong>{avatar.cybermeId}</strong>
+                </div>
+                <button type="button" onClick={handleCopyId}>{idCopied ? "已复制" : "复制 ID"}</button>
+              </div>
               <p className="status-line">{avatar.status_line}</p>
 
               <div className="summary-block">
@@ -88,6 +103,7 @@ export default function AvatarResultPage() {
                 <InfoItem label="说话语气" value={display("voice", persona.tone_style.voice)} />
                 <InfoItem label="外观风格" value={display("visual_style", avatar.visual_style)} />
                 <InfoItem label="形象类型" value={avatar.archetype_name} />
+                <InfoItem label="CyberMe ID" value={avatar.cybermeId} />
                 <InfoItem label="生活节奏" value={display("life_pace", persona.core_traits.life_pace)} />
               </div>
 

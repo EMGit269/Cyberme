@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import {
   createConversation,
@@ -175,6 +176,7 @@ export function TodayMapExplorer({
   fallbackProgress,
   fallbackTheme
 }: Props) {
+  const router = useRouter();
   const [state, setState] = useState<ExplorerState>(initialState);
   const [prompt, setPrompt] = useState("");
   const [busy, setBusy] = useState(false);
@@ -666,6 +668,11 @@ export function TodayMapExplorer({
             : (result.summary || "当前没有可继续的落脚点。")
         );
 
+        if (result.isComplete) {
+          router.push("/journal/today?start=waypoint");
+          break;
+        }
+
         if (!developerMode || !result.canContinue) {
           break;
         }
@@ -910,23 +917,45 @@ export function TodayMapExplorer({
 
         <div className="map-overlay-copy">
           <strong>{routeMeta}</strong>
-          <p>{summary}</p>
+          <p>{virtualStatus}</p>
           {mapError ? <span>地图暂时无法加载，当前先展示路线摘要。</span> : null}
         </div>
       </div>
 
-      <div className="route-grid">
-        <InfoItem label="用户位置" value={userCurrentPlace} />
-        <InfoItem label={`${avatar.display_name || "虚拟人物"}地点`} value={virtualCurrentPlace} />
-        <InfoItem label={`${avatar.display_name || "虚拟人物"}状态`} value={virtualStatus} />
-      </div>
+      <div className="map-summary-card">
+        <div className="map-summary-head">
+          <div>
+            <p className="map-summary-kicker">当前概况</p>
+            <h3>{virtualStatus}</h3>
+          </div>
+          <div className="map-summary-badges">
+            <span className="map-summary-badge">{routeMeta}</span>
+          </div>
+        </div>
 
-      <div className="waypoint-list">
-        {waypointNames.map((name) => (
-          <span className="tag-pill" key={name}>
-            {name}
-          </span>
-        ))}
+        <p className="map-summary-copy">{summary}</p>
+
+        <div className="map-summary-grid">
+          <InfoItem label={`${avatar.display_name || "虚拟人物"}地点`} value={virtualCurrentPlace} />
+          <InfoItem label="用户位置" value={userCurrentPlace} />
+        </div>
+
+        {waypointNames.length ? (
+          <div className="map-summary-section">
+            <span className="map-summary-section-label">沿途节点</span>
+            <div className="waypoint-list compact">
+              {waypointNames.map((name) => (
+                <span className="tag-pill" key={name}>
+                  {name}
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {mapError ? (
+          <p className="map-summary-alert">地图暂时无法加载，当前先展示路线概况与地点摘要。</p>
+        ) : null}
       </div>
 
       <div className="map-agent-panel">
@@ -995,7 +1024,7 @@ export function TodayMapExplorer({
 
 function InfoItem({ label, value }: { label: string; value: string }) {
   return (
-    <div className="info-item">
+    <div className="info-item map-summary-item">
       <span>{label}</span>
       <strong>{value}</strong>
     </div>

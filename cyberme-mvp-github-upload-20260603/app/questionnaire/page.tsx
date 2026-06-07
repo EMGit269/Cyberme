@@ -38,6 +38,7 @@ export default function PersonaQuestionnairePage() {
   const [basicInfo, setBasicInfo] = useState<BasicInfo>(defaultBasicInfo);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
+  const [showSkipModal, setShowSkipModal] = useState(false);
 
   const progress = step === "basic" ? 0 : ((currentQuestion + 1) / questions.length) * 100;
   const question = questions[currentQuestion];
@@ -81,6 +82,33 @@ export default function PersonaQuestionnairePage() {
     router.push("/avatar-result");
   }
 
+  function skipQuestionnaire() {
+    const userId = generateUserId();
+    const skipBasicInfo: BasicInfo = {
+      ...defaultBasicInfo,
+      nickname: basicInfo.nickname || "CyberMe 用户",
+      gender: basicInfo.gender || "prefer_not_to_say",
+      birthday: basicInfo.birthday || "prefer_not_to_say",
+      occupation: basicInfo.occupation || "prefer_not_to_say",
+      occupation_other: basicInfo.occupation === "other" ? basicInfo.occupation_other : null,
+      mbti: basicInfo.mbti || "unknown",
+      base_city: basicInfo.base_city || "墨尔本",
+      avatar_relationship: basicInfo.avatar_relationship || "another_self"
+    };
+    const defaultAnswers = buildStoredAnswers(buildDefaultQuestionnaireAnswers());
+    const questionnaireAnswers = {
+      user_id: userId,
+      basic_info: skipBasicInfo,
+      answers: defaultAnswers,
+      created_at: new Date().toISOString()
+    };
+    const personaSnapshot = buildPersonaSnapshot(skipBasicInfo, defaultAnswers);
+
+    saveToLocalStorage(STORAGE_KEYS.questionnaireAnswers, questionnaireAnswers);
+    saveToLocalStorage(STORAGE_KEYS.personaSnapshot, personaSnapshot);
+    router.push("/avatar-result");
+  }
+
   return (
     <main className="cyber-screen app-screen">
       <CyberBackdrop />
@@ -90,7 +118,12 @@ export default function PersonaQuestionnairePage() {
             <p className="eyebrow">CYBERME SETUP</p>
             <h1 className="page-title">定制你的 CyberMe</h1>
           </div>
-          <span className="progress-label">{step === "basic" ? "基础信息" : `${currentQuestion + 1} / ${questions.length}`}</span>
+          <div className="questionnaire-top-actions">
+            <button className="skip-setup-button" type="button" onClick={() => setShowSkipModal(true)}>
+              跳过定制
+            </button>
+            <span className="progress-label">{step === "basic" ? "基础信息" : `${currentQuestion + 1} / ${questions.length}`}</span>
+          </div>
         </div>
         <p className="page-subtitle">回答这些问题，让你的赛博分身学会你的性格、兴趣和城市偏好。</p>
         <div className="progress-track">
@@ -141,8 +174,50 @@ export default function PersonaQuestionnairePage() {
           </div>
         )}
       </section>
+
+      {showSkipModal ? (
+        <div className="modal-backdrop">
+          <section className="cyber-modal skip-setup-modal">
+            <h2>跳过定制问卷？</h2>
+            <p>系统会使用一套默认城市探索画像生成 CyberMe。你之后仍然可以回到问卷页重新定制。</p>
+            <div className="modal-actions">
+              <button className="secondary-button full" type="button" onClick={() => setShowSkipModal(false)}>
+                继续填写
+              </button>
+              <button className="primary-button full" type="button" onClick={skipQuestionnaire}>
+                跳过并生成
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </main>
   );
+}
+
+function buildDefaultQuestionnaireAnswers(): Record<string, string | string[]> {
+  return {
+    q1: "B",
+    q2: "B",
+    q3: "D",
+    q4: "D",
+    q5: "B",
+    q6: "A",
+    q7: "A",
+    q8: "D",
+    q9: "D",
+    q10: "D",
+    q11: ["A", "B", "F", "K"],
+    q12: ["A", "C", "I"],
+    q13: "C",
+    q14: "没有",
+    q15: ["G"],
+    q16: "B",
+    q17: ["A", "C", "G"],
+    q18: "B",
+    q19: "A",
+    q20: "喝一杯咖啡，走过一条没去过的街，然后把城市里的小发现记下来。"
+  };
 }
 
 function BasicInfoForm({

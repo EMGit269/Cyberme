@@ -42,7 +42,7 @@ const fallbackAvatar: CyberAvatar = {
 
 export default function TodayPage() {
   const router = useRouter();
-  const [ready, setReady] = useState(false);
+  const [initState, setInitState] = useState<"loading" | "ready" | "unauthenticated">("loading");
   const [activeTab, setActiveTab] = useState<ActiveTab>("explore");
   const [persona, setPersona] = useState<PersonaSnapshot | null>(null);
   const [avatar, setAvatar] = useState<CyberAvatar>(fallbackAvatar);
@@ -50,41 +50,59 @@ export default function TodayPage() {
   const [dailyStory, setDailyStory] = useState<DailyStory>(() => generateDailyStory(null, getTodayContext(null)));
 
   useEffect(() => {
-    const account = getCurrentAccount();
-    if (!account) {
-      router.replace("/login");
-      return;
-    }
-
-    const profile = getCyberMeProfile();
-    const nextAvatar = profile.avatar ?? (profile.persona ? buildCyberAvatar(profile.persona) : fallbackAvatar);
-
-    if (profile.persona && !profile.avatar) {
-      saveToLocalStorage(STORAGE_KEYS.cyberAvatar, nextAvatar);
-      syncCurrentProfileToActiveAccount();
-    }
-
-    const fallbackContext = getTodayContext(profile.persona);
-    setPersona(profile.persona);
-    setAvatar(nextAvatar);
-    setTodayContext(fallbackContext);
-    setDailyStory(generateDailyStory(profile.persona, fallbackContext));
-    setReady(true);
-
     let cancelled = false;
-    void getTodayContextWithWeather(profile.persona).then((context) => {
-      if (cancelled) return;
-      setTodayContext(context);
-      setDailyStory(generateDailyStory(profile.persona, context));
-    });
+
+    try {
+      const account = getCurrentAccount();
+      if (!account) {
+        setInitState("unauthenticated");
+        return () => {
+          cancelled = true;
+        };
+      }
+
+      const profile = getCyberMeProfile();
+      const nextAvatar = profile.avatar ?? (profile.persona ? buildCyberAvatar(profile.persona) : fallbackAvatar);
+
+      if (profile.persona && !profile.avatar) {
+        saveToLocalStorage(STORAGE_KEYS.cyberAvatar, nextAvatar);
+        syncCurrentProfileToActiveAccount();
+      }
+
+      const fallbackContext = getTodayContext(profile.persona);
+      setPersona(profile.persona);
+      setAvatar(nextAvatar);
+      setTodayContext(fallbackContext);
+      setDailyStory(generateDailyStory(profile.persona, fallbackContext));
+      setInitState("ready");
+
+      void getTodayContextWithWeather(profile.persona)
+        .then((context) => {
+          if (cancelled) return;
+          setTodayContext(context);
+          setDailyStory(generateDailyStory(profile.persona, context));
+        })
+        .catch((error) => {
+          console.error("Failed to load weather context", error);
+        });
+    } catch (error) {
+      console.error("Failed to initialize /today", error);
+      setInitState("unauthenticated");
+    }
 
     return () => {
       cancelled = true;
     };
-  }, [router]);
+  }, []);
+
+  useEffect(() => {
+    if (initState === "unauthenticated") {
+      router.replace("/login");
+    }
+  }, [initState, router]);
 
   function handleExploreAction() {
-    router.push("/journal/today");
+    router.push(new Date().getHours() < 21 ? "/journal/today?start=waypoint" : "/journal/today");
   }
 
   function handleClearData() {
@@ -117,7 +135,7 @@ export default function TodayPage() {
     setAvatar(nextAvatar);
   }
 
-  if (!ready) {
+  if (initState === "loading") {
     return (
       <main className="cyber-screen app-screen">
         <CyberBackdrop />
@@ -128,6 +146,26 @@ export default function TodayPage() {
               <h1 className="page-title">正在进入</h1>
               <p className="page-subtitle">正在检查登录状态并恢复你的虚拟人物档案。</p>
             </div>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  if (initState === "unauthenticated") {
+    return (
+      <main className="cyber-screen app-screen">
+        <CyberBackdrop />
+        <section className="phone-frame main-app-frame">
+          <div className="main-tab-panel">
+            <div className="main-header">
+              <p className="eyebrow">CYBERME</p>
+              <h1 className="page-title">需要登录</h1>
+              <p className="page-subtitle">正在跳转到登录页。如果没有自动跳转，可以手动进入。</p>
+            </div>
+            <Link className="primary-button full" href="/login">
+              前往登录
+            </Link>
           </div>
         </section>
       </main>
