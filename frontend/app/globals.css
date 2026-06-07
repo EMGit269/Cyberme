@@ -3486,6 +3486,12 @@ button.console-item {
   color: var(--text-soft);
 }
 
+.console-item-copy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .console-item-copy strong {
   display: block;
   overflow: hidden;
@@ -4024,10 +4030,28 @@ button.console-item {
 .message-meta {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
   margin-bottom: 4px;
   color: var(--text-soft);
   font-size: 12px;
+}
+
+.message-delete-button {
+  flex: 0 0 auto;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  padding: 3px 8px;
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--text-soft);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.message-delete-button:hover {
+  border-color: var(--border-yellow);
+  color: var(--text-main);
 }
 
 .message-card p {

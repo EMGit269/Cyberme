@@ -23,7 +23,6 @@ type ChatTimelineItem =
   | { type: "message"; key: string; message: Message };
 
 type ChatSeed = {
-  mode: "self" | "friend";
   friendId: string;
   label: string;
   name: string;
@@ -72,7 +71,7 @@ export function ChatPageClient() {
     startTransition(() => {
       void bootstrapChat(requestedSeed, baseSelfSeed);
     });
-    // bootstrapChat intentionally runs from the route seed change only.
+    // bootstrapChat intentionally follows route seed changes only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, startTransition]);
 
@@ -167,6 +166,7 @@ export function ChatPageClient() {
       avatar: seed.avatar,
       statusText: seed.statusText
     });
+
     return created.conversation;
   }
 
@@ -267,6 +267,7 @@ export function ChatPageClient() {
 
   async function handleDeleteMessage(messageId: string, event: MouseEvent<HTMLElement>) {
     event.preventDefault();
+    event.stopPropagation();
     if (!activeConversationId) return;
     if (!window.confirm("删除这条消息？")) return;
 
@@ -385,6 +386,14 @@ export function ChatPageClient() {
                       >
                         <div className="message-meta">
                           <span>{item.message.role === "user" ? "我" : currentTitle}</span>
+                          <button
+                            className="message-delete-button"
+                            type="button"
+                            onClick={(event) => void handleDeleteMessage(item.message.id, event)}
+                            title="删除这条消息"
+                          >
+                            删除
+                          </button>
                         </div>
                         <p>{item.message.text}</p>
                         {item.message.cards?.length ? (
@@ -426,6 +435,7 @@ export function ChatPageClient() {
                 ) : (
                   <div className="console-empty large">还没有消息，发出第一句，开始这段对话。</div>
                 )}
+
                 {isReplyPending ? (
                   <article className="message-card is-pending">
                     <div className="message-meta">
@@ -463,7 +473,6 @@ function buildChatSeed(friendId: string | null): ChatSeed | null {
     const friend = getMockFriendById(friendId);
     if (friend) {
       return {
-        mode: "friend",
         friendId: friend.id,
         label: friend.displayName,
         name: friend.displayName,
@@ -480,7 +489,6 @@ function buildChatSeed(friendId: string | null): ChatSeed | null {
   if (!seed) return null;
 
   return {
-    mode: "self",
     friendId: seed.friendId,
     label: seed.label,
     name: seed.name,
@@ -560,7 +568,7 @@ function buildChatTimeline(messages: Message[]) {
 
     items.push({
       type: "message",
-      key: `${message.createdAt}-${index}`,
+      key: message.id || `${message.createdAt}-${index}`,
       message
     });
   });
