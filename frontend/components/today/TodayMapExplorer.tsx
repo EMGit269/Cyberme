@@ -98,12 +98,12 @@ const MAP_THEME = {
 };
 
 const CITY_CENTERS: Record<string, [number, number]> = {
-  上海: [121.4737, 31.2304],
-  南京: [118.7969, 32.0603],
-  北京: [116.4074, 39.9042],
-  杭州: [120.1551, 30.2741],
-  深圳: [114.0579, 22.5431],
-  广州: [113.2644, 23.1291]
+  "上海": [121.4737, 31.2304],
+  "南京": [118.7969, 32.0603],
+  "北京": [116.4074, 39.9042],
+  "杭州": [120.1551, 30.2741],
+  "深圳": [114.0579, 22.5431],
+  "广州": [113.2644, 23.1291]
 };
 
 const initialState: ExplorerState = {
@@ -125,7 +125,7 @@ function isInvalidPlaceName(value?: string | null) {
     return true;
   }
 
-  return /^[?？�\s]+$/.test(trimmed);
+  return /^[???s]+$/.test(trimmed);
 }
 
 function pickPlaceName(...candidates: Array<string | null | undefined>) {
@@ -147,16 +147,16 @@ function buildVisibleExplorePrompt(
   fallbackTheme: string
 ) {
   return [
-    `请从我当前定位出发，为${avatar.display_name}生成今天的城市探索路线。`,
-    `优先选择类似${fallbackCurrentPlace}、${fallbackNextPlace}这样的地点。`,
-    `今天的主题是：${fallbackTheme}。`,
-    "每次只决定下一站，并从当前位置附近开始，不要默认以上海或其他固定城市作为起点。"
+    `和${avatar.display_name}一起出门探索。`,
+    `从${fallbackCurrentPlace}出发，下一站考虑去${fallbackNextPlace}。`,
+    `偏好主题：${fallbackTheme}。`,
+    "帮我规划今天的城市探索。"
   ].join("");
 }
 
 function buildHiddenPersonaPrompt(avatar: CyberAvatar) {
   return [
-    "以下内容来自用户在应用开头填写的性格量表与画像结果，请作为隐性偏好使用，不要在对外文案中复述这些提示来源。",
+    "以下内容来自用户在应用开头填写的人格量表与画像结果，请作为隐性偏好使用，不要在对外文案中复述这些提示来源。",
     `人格摘要：${avatar.persona_summary}。`,
     `城市偏好：${avatar.city_summary}。`,
     `表达与节奏：${avatar.tone_summary}。`
@@ -186,7 +186,7 @@ export function TodayMapExplorer({
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
   const [userLocationLabel, setUserLocationLabel] = useState("");
   const [developerMode, setDeveloperMode] = useState(false);
-  const [agentStatus, setAgentStatus] = useState("待开始");
+  const [agentStatus, setAgentStatus] = useState("待出发");
   const [agentLogs, setAgentLogs] = useState<AgentLogItem[]>([]);
   const mapElementRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<any>(null);
@@ -323,9 +323,11 @@ export function TodayMapExplorer({
     ? [latestStop.location.longitude, latestStop.location.latitude] as [number, number]
     : routePoints.length > 1
       ? [routePoints[routePoints.length - 1].longitude, routePoints[routePoints.length - 1].latitude] as [number, number]
-      : state.event?.startLocation
-        ? [state.event.startLocation.longitude, state.event.startLocation.latitude] as [number, number]
-        : null;
+        : state.event?.startLocation
+          ? [state.event.startLocation.longitude, state.event.startLocation.latitude] as [number, number]
+          : userLocation
+            ? [userLocation.lng, userLocation.lat] as [number, number]
+            : null;
   const mapCenter = useMemo<[number, number]>(() => {
     if (virtualAvatarLocation) {
       return virtualAvatarLocation;
@@ -418,7 +420,7 @@ export function TodayMapExplorer({
               label: {
                 direction: "right",
                 offset: new AMap.Pixel(18, -6),
-                content: `<div class="amap-marker-label">第${index + 1}站 · ${escapeHtml(point.name)}</div>`
+                content: `<div class="amap-marker-label">?${index + 1}? ? ${escapeHtml(point.name)}</div>`
               }
             })
           );
@@ -585,9 +587,9 @@ export function TodayMapExplorer({
 
     setBusy(true);
     setError("");
-
-    try {
       setAgentStatus("准备探索");
+    try {
+      setAgentStatus("鍑嗗鎺㈢储");
       const plannerMode = state.plan?.mode || state.planner?.preferredMode || "walking";
       const effectivePrompt = buildExploreRequestPrompt(prompt, avatar);
       let currentEvent = state.event;
@@ -606,7 +608,7 @@ export function TodayMapExplorer({
           if (developerMode && autoStepCount > 0) {
             pushAgentLog(
               "时间已到",
-              `模拟时间推进到 ${formatClock(currentEvent?.meta?.nextActionAt || "")}，立即从当前虚拟地点继续。`
+              `模拟时间推进到 ${formatClock(currentEvent?.meta?.nextActionAt || "")}，立刻从当前虚拟地点继续。`
             );
           } else {
             pushAgentLog("继续出发", "从当前位置继续安排接下来的行程。");
@@ -664,7 +666,7 @@ export function TodayMapExplorer({
         pushAgentLog(
           result.isComplete ? "探索完成" : "下一站已确定",
           result.currentStop
-            ? `${result.currentStop.name}，停留至 ${formatClock(result.currentStop.nextActionAt || result.nextActionAt || "")}${result.nextActionAt ? "，稍后可从这里继续出发。" : ""}`
+            ? `${result.currentStop.name}，停留至 ${formatClock(result.currentStop.nextActionAt || result.nextActionAt || "")}${result.nextActionAt ? "，稍后可以从这里继续出发。" : ""}`
             : (result.summary || "当前没有可继续的落脚点。")
         );
 
@@ -684,9 +686,9 @@ export function TodayMapExplorer({
         }
       }
     } catch (exploreError) {
-      setError(toErrorMessage(exploreError));
       setAgentStatus("探索失败");
       pushAgentLog("探索失败", toErrorMessage(exploreError));
+      pushAgentLog("鎺㈢储澶辫触", toErrorMessage(exploreError));
     } finally {
       setBusy(false);
     }
@@ -814,8 +816,8 @@ export function TodayMapExplorer({
     try {
       const payload: TodayEvent = {
         ...(state.event || {}),
-        title: state.event?.title || `${state.planner?.conversation?.name || "CyberMe"} 的今日路线`,
-        summary: state.event?.summary || `已生成 ${state.plan.modeLabel} 路线，覆盖 ${state.plan.points.length} 个站点。`,
+        title: state.event?.title || `${state.planner?.conversation?.name || "CyberMe"} 的今日路线`, 
+        summary: state.event?.summary || `已生成 ${state.plan.modeLabel} 路线，覆盖 ${state.plan.points.length} 个站点。`, 
         note: state.event?.note || state.planner?.description,
         mode: state.plan.mode,
         plan: state.plan,
@@ -862,7 +864,7 @@ export function TodayMapExplorer({
         nearbyShops: []
       }));
       setAgentLogs([]);
-      setAgentStatus("待开始");
+      setAgentStatus("待出发");
       setPrompt(buildVisibleExplorePrompt(avatar, fallbackCurrentPlace, fallbackNextPlace, fallbackTheme));
     } catch (resetError) {
       setError(toErrorMessage(resetError));
@@ -884,7 +886,7 @@ export function TodayMapExplorer({
       nearbyShops: current.event?.nearbyShops || current.nearbyShops
     }));
     setAgentStatus("已恢复");
-    pushAgentLog("恢复已保存路线", "已把之前保存的路线和店铺重新显示到地图。");
+    pushAgentLog("???????", "????????????????????");
   }
 
   function pushAgentLog(label: string, detail: string) {
@@ -902,6 +904,42 @@ export function TodayMapExplorer({
     <section className="dashboard-card map-explorer-card">
       <div className="card-heading">
         <h2>城市地图</h2>
+      </div>
+
+      <div className="map-agent-panel">
+        <label className="field-label" htmlFor="today-map-prompt">
+          探索偏好
+        </label>
+        <textarea
+          id="today-map-prompt"
+          className="text-input textarea"
+          value={prompt}
+          onChange={(event) => setPrompt(event.target.value)}
+          placeholder="输入你想去的区域、节奏和偏好的店铺类型。"
+        />
+        <label className="field-label" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <input
+            type="checkbox"
+            checked={developerMode}
+            onChange={(event) => setDeveloperMode(event.target.checked)}
+          />
+          <span>开发者模式：固定从 08:00 开始，并在到达下一时间点后自动续跑</span>
+        </label>
+        {error ? <p className="console-error">{error}</p> : null}
+        <div className="map-agent-actions">
+          <button className="primary-button" type="button" onClick={() => void handleRunExplore()} disabled={busy || !state.conversationId}>
+            {busy ? "生成中..." : "开始地图探索"}
+          </button>
+          <button className="secondary-button" type="button" onClick={() => void handleResetTodayExplore()} disabled={busy || !state.conversationId}>
+            重置今日探索
+          </button>
+          <Link
+            className={state.conversationId ? "secondary-button" : "secondary-button is-disabled"}
+            href={state.conversationId ? `/map?conversationId=${encodeURIComponent(state.conversationId)}` : "/map"}
+          >
+            查看完整地图
+          </Link>
+        </div>
       </div>
 
       <div className={mapReady ? "mini-map live-map is-live" : "mini-map live-map is-loading"}>
@@ -956,67 +994,6 @@ export function TodayMapExplorer({
         {mapError ? (
           <p className="map-summary-alert">地图暂时无法加载，当前先展示路线概况与地点摘要。</p>
         ) : null}
-      </div>
-
-      <div className="map-agent-panel">
-        <div className="agent-output-panel fixed-scroll-panel">
-          <div className="agent-output-head">
-            <strong>行程动态</strong>
-            <span>{agentStatus}</span>
-          </div>
-          <div className="agent-output-list">
-            {agentLogs.length ? (
-              agentLogs.map((item) => (
-                <article className="agent-output-item" key={item.id}>
-                  <strong>{item.label}</strong>
-                  <p>{item.detail}</p>
-                </article>
-              ))
-            ) : (
-              <article className="agent-output-item is-empty">
-                <strong>尚未开始</strong>
-                <p>开始探索后，这里会展示位置更新和行程变化。</p>
-              </article>
-            )}
-          </div>
-        </div>
-
-        <label className="field-label" htmlFor="today-map-prompt">
-          探索偏好
-        </label>
-        <textarea
-          id="today-map-prompt"
-          className="text-input textarea"
-          value={prompt}
-          onChange={(event) => setPrompt(event.target.value)}
-          placeholder="输入你想去的区域、节奏和偏好的店铺类型。"
-        />
-        <label className="field-label" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-          <input
-            type="checkbox"
-            checked={developerMode}
-            onChange={(event) => setDeveloperMode(event.target.checked)}
-          />
-          <span>开发者模式：固定从 08:00 开始，并在到达下一时间点后自动续跑</span>
-        </label>
-        {error ? <p className="console-error">{error}</p> : null}
-        <div className="map-agent-actions">
-          <button className="primary-button" type="button" onClick={() => void handleRunExplore()} disabled={busy || !state.conversationId}>
-            {busy ? "生成中..." : "开始地图探索"}
-          </button>
-          <button className="secondary-button" type="button" onClick={() => void handleResetTodayExplore()} disabled={busy || !state.conversationId}>
-            重置今日探索
-          </button>
-          <Link
-            className={state.conversationId ? "secondary-button" : "secondary-button is-disabled"}
-            href={state.conversationId ? `/map?conversationId=${encodeURIComponent(state.conversationId)}` : "/map"}
-          >
-            查看完整地图
-          </Link>
-        </div>
-        <p className="soft-note">
-          首页保留路线概览与当前位置，详细停留点和路线信息可在完整地图中查看。
-        </p>
       </div>
     </section>
   );
@@ -1238,7 +1215,7 @@ function getVirtualStatus({
   if (source.includes("餐") || source.includes("小吃") || source.includes("甜品") || source.includes("奶茶")) return "觅食中";
   if (source.includes("展") || source.includes("美术馆") || source.includes("博物馆")) return "逛展中";
   if (source.includes("公园")) return "散步中";
-  if (source.includes("江") || source.includes("河") || source.includes("湖") || source.includes("滨")) return "观景中";
+  if (source.includes("江") || source.includes("河") || source.includes("湖") || source.includes("海")) return "观景中";
   if (source.includes("商场") || source.includes("市集") || source.includes("mall")) return "逛店中";
   if (source.includes("健身") || source.includes("运动") || source.includes("球")) return "运动中";
   if (source.includes("酒吧") || source.includes("live") || source.includes("夜")) return "夜游中";
@@ -1267,9 +1244,9 @@ function formatDuration(value: number) {
   const num = Number(value || 0);
   if (!Number.isFinite(num) || num <= 0) return "-";
   const minutes = Math.round(num / 60);
-  if (minutes < 60) return `${minutes} 分钟`;
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
+  if (minutes < 60) return `${minutes} 分钟`;
   return rest ? `${hours} 小时 ${rest} 分钟` : `${hours} 小时`;
 }
 
