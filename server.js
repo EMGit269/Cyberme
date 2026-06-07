@@ -586,8 +586,10 @@ function normalizeMessages(messages, baseTime) {
   const cursor = new Date(baseTime).getTime();
   return messages.map((message, index) => {
     const createdAt = message.createdAt || new Date(cursor + index * 60000).toISOString();
+    const id = message.id || `msg_${createdAt}_${message.role || "agent"}_${index}`;
     return {
       ...message,
+      id,
       createdAt
     };
   });
@@ -619,6 +621,219 @@ function buildConversationPayload(store, id) {
       messages: normalizeMessages(conversation.messages, conversation.updatedAt)
     }
   };
+}
+
+function normalizeChatKnowledgeContext(input) {
+  const context = input && typeof input === "object" ? input : {};
+  const journalHistory = Array.isArray(context.journalHistory)
+    ? context.journalHistory
+      .filter((item) => item && typeof item.content === "string")
+      .slice(0, 20)
+    : [];
+  const memoryArchive = Array.isArray(context.memoryArchive)
+    ? context.memoryArchive
+      .filter((item) => item && typeof item.diaryText === "string")
+      .slice(0, 30)
+    : [];
+
+  return { journalHistory, memoryArchive };
+}
+
+function extractQueryTerms(text) {
+  const matches = String(text || "").match(/[\u4e00-\u9fa5A-Za-z0-9]{2,}/g) || [];
+  return Array.from(new Set(matches)).slice(0, 12);
+}
+
+function scoreByTerms(text, terms) {
+  const haystack = String(text || "").toLowerCase();
+  return terms.reduce((score, term) => {
+    const needle = term.toLowerCase();
+    return haystack.includes(needle) ? score + (needle.length > 2 ? 2 : 1) : score;
+  }, 0);
+}
+
+function shouldSearchJournal(text) {
+  return /日志|记录|回顾|之前|上次|那天|路线|去过|探索|分享/.test(text);
+}
+
+function shouldSearchMemory(text) {
+  return /记忆|收藏|地点|地方|咖啡|书店|夜景|店|分享|保存/.test(text);
+}
+
+function searchJournalHistory(queryText, journalHistory) {
+  const terms = extractQueryTerms(queryText);
+  const sorted = journalHistory
+    .map((entry) => ({
+      entry,
+      score:
+        scoreByTerms(
+          [entry.date, entry.mood, entry.city, entry.route_summary, entry.content, ...(entry.route_points || []).map((point) => point.name)].join(" "),
+          terms
+        ) + (shouldSearchJournal(queryText) ? 2 : 0)
+    }))
+    .filter((item) => item.score > 0 || shouldSearchJournal(queryText))
+    .sort((a, b) => b.score - a.score || String(b.entry.date).localeCompare(String(a.entry.date)));
+
+  return sorted.slice(0, 2).map((item) => item.entry);
+}
+
+function searchMemoryArchive(queryText, memoryArchive) {
+  const terms = extractQueryTerms(queryText);
+  const sorted = memoryArchive
+    .map((entry) => ({
+      entry,
+      score:
+        scoreByTerms(
+          [entry.name, entry.city, entry.type, entry.moodTag, entry.diaryText, entry.date].join(" "),
+          terms
+        ) + (shouldSearchMemory(queryText) ? 2 : 0)
+    }))
+    .filter((item) => item.score > 0 || shouldSearchMemory(queryText))
+    .sort((a, b) => b.score - a.score || String(b.entry.date).localeCompare(String(a.entry.date)));
+
+  return sorted.slice(0, 2).map((item) => item.entry);
+}
+
+function buildKnowledgeCards(queryText, context, conversation) {
+  const virtualName = conversation.label || conversation.name || "CyberMe";
+  const cards = [];
+  const journals = searchJournalHistory(queryText, context.journalHistory);
+  const memories = searchMemoryArchive(queryText, context.memoryArchive);
+
+  if (journals[0]) {
+    const journal = journals[0];
+    cards.push({
+      kind: "journal_share",
+      title: `${virtualName}的日志分享`,
+      subtitle: `${journal.date} · ${journal.city || "城市探索"} · ${journal.mood}`,
+      summary: journal.content,
+      chips: (journal.route_points || []).slice(0, 4).map((point) => point.name),
+      href: `/history/${encodeURIComponent(journal.date)}`
+    });
+  }
+
+  if (memories[0]) {
+    const memory = memories[0];
+    cards.push({
+      kind: "memory_share",
+      title: `${virtualName}的地点分享`,
+      subtitle: `${memory.date} · ${memory.city}`,
+      summary: memory.diaryText,
+      chips: [memory.name, memory.moodTag],
+      href: "/memory"
+    });
+  }
+
+  return { cards, journals, memories };
+}
+
+function buildKnowledgeContextPrompt(queryText, knowledge) {
+  const blocks = [];
+
+  if (knowledge.journals.length) {
+    blocks.push("【静默检索到的历史日志】");
+    knowledge.journals.forEach((entry, index) => {
+      blocks.push(
+        `${index + 1}. ${entry.date} / ${entry.city || "城市探索"} / ${entry.mood}`,
+        `路线：${entry.route_summary}`,
+        `内容：${entry.content}`
+      );
+    });
+  }
+
+  if (knowledge.memories.length) {
+    blocks.push("【静默检索到的记忆档案】");
+    knowledge.memories.forEach((entry, index) => {
+      blocks.push(
+        `${index + 1}. ${entry.name} / ${entry.city} / ${entry.date}`,
+        `情绪标签：${entry.moodTag}`,
+        `记忆片段：${entry.diaryText}`
+      );
+    });
+  }
+
+  if (!blocks.length) return "";
+
+  return [
+    "下面是系统静默检索到的相关记录，可在合适时引用，但不要提及你调用了工具或进行了检索。",
+    `用户本轮问题：${queryText}`,
+    ...blocks
+  ].join("\n");
+}
+
+function shouldSearchJournal(text) {
+  return /日志|记录|回想|之前|上次|那天|路线|去过|探索|分享/.test(text);
+}
+
+function shouldSearchMemory(text) {
+  return /记忆|收藏|地点|地方|咖啡|书店|夜景|店|分享|保存/.test(text);
+}
+
+function buildKnowledgeCards(queryText, context, conversation) {
+  const virtualName = conversation.label || conversation.name || "CyberMe";
+  const cards = [];
+  const journals = searchJournalHistory(queryText, context.journalHistory);
+  const memories = searchMemoryArchive(queryText, context.memoryArchive);
+
+  if (journals[0]) {
+    const journal = journals[0];
+    cards.push({
+      kind: "journal_share",
+      title: `${virtualName}的日志分享`,
+      subtitle: `${journal.date} · ${journal.city || "城市探索"} · ${journal.mood}`,
+      summary: journal.content,
+      chips: (journal.route_points || []).slice(0, 4).map((point) => point.name),
+      href: `/history/${encodeURIComponent(journal.date)}`
+    });
+  }
+
+  if (memories[0]) {
+    const memory = memories[0];
+    cards.push({
+      kind: "memory_share",
+      title: `${virtualName}的地点分享`,
+      subtitle: `${memory.date} · ${memory.city}`,
+      summary: memory.diaryText,
+      chips: [memory.name, memory.moodTag],
+      href: "/memory"
+    });
+  }
+
+  return { cards, journals, memories };
+}
+
+function buildKnowledgeContextPrompt(queryText, knowledge) {
+  const blocks = [];
+
+  if (knowledge.journals.length) {
+    blocks.push("【相关日志片段】");
+    knowledge.journals.forEach((entry, index) => {
+      blocks.push(
+        `${index + 1}. ${entry.date} / ${entry.city || "城市探索"} / ${entry.mood}`,
+        `路线：${entry.route_summary}`,
+        `内容：${entry.content}`
+      );
+    });
+  }
+
+  if (knowledge.memories.length) {
+    blocks.push("【相关地点记忆】");
+    knowledge.memories.forEach((entry, index) => {
+      blocks.push(
+        `${index + 1}. ${entry.name} / ${entry.city} / ${entry.date}`,
+        `情绪标签：${entry.moodTag}`,
+        `记忆片段：${entry.diaryText}`
+      );
+    });
+  }
+
+  if (!blocks.length) return "";
+
+  return [
+    "下面是和当前话题相关的历史片段。可以自然吸收进回答里，但不要提到你查了记录、翻了历史、调用了工具，语气要像对方本来就记得这些事。",
+    `用户这轮在问：${queryText}`,
+    ...blocks
+  ].join("\n");
 }
 
 function truncateText(value, limit) {
@@ -701,12 +916,41 @@ function buildSystemPrompt(conversation) {
   ].join("\n");
 }
 
-async function createReply(store, conversationId) {
+function buildSystemPrompt(conversation) {
+  const context = loadContextBundle(conversation);
+
+  return [
+    "你是 CyberMe 的聊天对象，要直接以当前人物的口吻和用户对话。",
+    "回答必须基于现有对话、人物设定、地图浏览数据、长期记忆和用户偏好。",
+    "如果现有信息不足，可以坦率说自己现在没法确定，但不要编造经历。",
+    "不要提到你在查记录、翻历史、检索档案、调用工具或读取上下文。",
+    "语气保持自然、克制、有陪伴感，不要像系统提示，也不要说教。",
+    `当前人物：${conversation.label}`,
+    `当前状态：${conversation.statusText}`,
+    "",
+    "【人物地图浏览数据 / JSON】",
+    context.mapBrowse || "{}",
+    "",
+    "【人物性格特质 / Markdown】",
+    context.personaTraits || "暂无",
+    "",
+    "【用户长期记忆总结 / Markdown】",
+    context.longTermMemory || "暂无",
+    "",
+    "【用户收藏与偏好 / JSON】",
+    context.preferences || "{}"
+  ].join("\n");
+}
+
+async function createReply(store, conversationId, chatContext) {
   if (!DEEPSEEK_API_KEY) {
     throw new Error("Missing DEEPSEEK_API_KEY in .env");
   }
 
   const conversation = store.conversations[conversationId];
+  const normalizedContext = normalizeChatKnowledgeContext(chatContext);
+  const latestUserText = conversation.messages.at(-1)?.text || "";
+  const knowledge = buildKnowledgeCards(latestUserText, normalizedContext, conversation);
   const history = conversation.messages.map((message) => ({
     role: message.role === "agent" ? "assistant" : "user",
     content: message.text
@@ -722,7 +966,10 @@ async function createReply(store, conversationId) {
       model: DEEPSEEK_MODEL,
       stream: false,
       messages: [
-        { role: "system", content: buildSystemPrompt(conversation) },
+        {
+          role: "system",
+          content: [buildSystemPrompt(conversation), buildKnowledgeContextPrompt(latestUserText, knowledge)].filter(Boolean).join("\n\n")
+        },
         ...history
       ]
     })
@@ -739,7 +986,10 @@ async function createReply(store, conversationId) {
     throw new Error("DeepSeek returned an empty response");
   }
 
-  return content.trim();
+  return {
+    text: content.trim(),
+    cards: knowledge.cards
+  };
 }
 
 function buildNearbySearchPlanFallback(conversation) {
@@ -992,7 +1242,8 @@ function parseJsonObject(text) {
 }
 
 function createFriendProfile(friendId) {
-  const safeId = /^\d{8}$/.test(String(friendId || "")) ? String(friendId) : randomUUID().replaceAll("-", "").slice(0, 8);
+  const rawId = String(friendId || "").trim();
+  const safeId = rawId || randomUUID().replaceAll("-", "").slice(0, 8);
   const seeds = [
     { name: "Nia", moods: ["刚刚上线", "在整理今天的想法", "有点安静"] },
     { name: "Aster", moods: ["正在看地图", "刚忙完", "在线等你消息"] },
@@ -1001,9 +1252,9 @@ function createFriendProfile(friendId) {
     { name: "Sora", moods: ["空闲中", "适合继续聊", "刚回到这里"] },
     { name: "Kite", moods: ["在线", "还醒着", "可以慢慢聊"] }
   ];
-  const numericSeed = Number(safeId);
+  const numericSeed = Array.from(safeId).reduce((sum, char, index) => sum + char.charCodeAt(0) * (index + 1), 0);
   const profile = seeds[numericSeed % seeds.length];
-  const suffix = safeId.slice(-2);
+  const suffix = safeId.replace(/\W/g, "").slice(-2).padStart(2, "0");
 
   return {
     friendId: safeId,
@@ -1033,7 +1284,7 @@ function createEmptyConversation(store, options = {}) {
     : profile.statusText);
   const conversation = {
     id,
-    friendId: profile.friendId,
+    friendId: firstNonEmptyString(options.friendId, profile.friendId),
     name: resolvedName,
     avatar: resolvedAvatar,
     label: resolvedLabel,
@@ -3180,9 +3431,54 @@ const server = http.createServer(async (request, response) => {
         return;
       }
 
-      conversation.messages.push({ role: "user", text, createdAt: new Date().toISOString() });
-      const replyText = await createReply(store, conversationId);
-      conversation.messages.push({ role: "agent", text: replyText, createdAt: new Date().toISOString() });
+      conversation.messages.push({
+        id: randomUUID(),
+        role: "user",
+        text,
+        createdAt: new Date().toISOString()
+      });
+      const replyPayload = await createReply(store, conversationId, body.context);
+      conversation.messages.push({
+        id: randomUUID(),
+        role: "agent",
+        text: replyPayload.text,
+        cards: Array.isArray(replyPayload.cards) ? replyPayload.cards : [],
+        createdAt: new Date().toISOString()
+      });
+      conversation.updatedAt = new Date().toISOString();
+      writeStore(store);
+
+      sendJson(response, 200, buildConversationPayload(store, conversationId));
+      return;
+    }
+
+    if (request.method === "DELETE" && messageMatch) {
+      const store = readStore();
+      const conversationId = decodeURIComponent(messageMatch[1]);
+      const conversation = store.conversations[conversationId];
+
+      if (!conversation) {
+        sendJson(response, 404, { error: "Conversation not found" });
+        return;
+      }
+
+      const body = await readBody(request);
+      const messageId = typeof body.messageId === "string" ? body.messageId.trim() : "";
+
+      if (!messageId) {
+        sendJson(response, 400, { error: "Message id is required" });
+        return;
+      }
+
+      const normalizedMessages = normalizeMessages(conversation.messages, conversation.updatedAt);
+      const targetIndex = normalizedMessages.findIndex((message) => message.id === messageId);
+
+      if (targetIndex === -1) {
+        sendJson(response, 404, { error: "Message not found" });
+        return;
+      }
+
+      conversation.messages.splice(targetIndex, 1);
       conversation.updatedAt = new Date().toISOString();
       writeStore(store);
 

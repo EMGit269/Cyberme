@@ -1,7 +1,18 @@
+export type ChatMessageCard = {
+  kind: "journal_share" | "memory_share";
+  title: string;
+  subtitle?: string;
+  summary: string;
+  chips?: string[];
+  href?: string;
+};
+
 export type Message = {
+  id: string;
   role: "user" | "agent";
   text: string;
   createdAt: string;
+  cards?: ChatMessageCard[];
 };
 
 export type ConversationSummary = {

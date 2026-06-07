@@ -91,7 +91,115 @@
       "avatarName": "",
       "persona": null,
       "avatarProfile": null,
-      "updatedAt": "2026-06-07T10:32:37.012Z",
+      "updatedAt": "2026-06-07T10:45:41.985Z",
+      "messages": [
+        {
+          "role": "user",
+          "text": "今天你去了哪些有趣的地方",
+          "createdAt": "2026-06-07T10:40:56.186Z"
+        },
+        {
+          "role": "agent",
+          "text": "嗯，今天翻了一下记录，我走了一条“午后慢行”的路线。先从思南书局开始，待了大概四十分钟，翻了几页书，然后溜达到复兴公园的咖啡馆歇了会儿。后来又路过了雁荡路的街角展厅，最后晃到外滩那边吹了吹风。整体节奏很慢，都是步行能到的距离，蛮舒服的。",
+          "createdAt": "2026-06-07T10:40:59.756Z"
+        },
+        {
+          "role": "user",
+          "text": "也没有行程分享",
+          "createdAt": "2026-06-07T10:41:12.154Z"
+        },
+        {
+          "role": "agent",
+          "text": "嗯，记录里确实没有直接提到“行程分享”这个动作，我平时也不怎么主动发路线或打卡的东西。不过如果你感兴趣，我可以说说今天的感受——那条“午后慢行”路线其实挺自在的，从书店到咖啡馆，再到展厅，最后走到江边，每条路都走得不赶。你喜欢这种节奏吗？",
+          "createdAt": "2026-06-07T10:41:15.833Z"
+        },
+        {
+          "role": "user",
+          "text": "有没有卡片分享",
+          "createdAt": "2026-06-07T10:45:38.485Z"
+        },
+        {
+          "role": "agent",
+          "text": "嗯，翻了一下记录里，没有提到过“卡片分享”这个动作或功能。我平时不怎么弄那些，更倾向于把自己留在某个地方慢慢待着。如果是指类似明信片或者探店小卡片之类的东西，目前记录里没有体现。我只能推测你可能想找一种更轻松的分享方式，但我这边暂时没有。",
+          "cards": [
+            {
+              "kind": "journal_share",
+              "title": "Momo的日志分享",
+              "subtitle": "2026-06-07 · 上海 · 已收工",
+              "summary": "No more feasible next stop could be planned within today's time window.",
+              "chips": [
+                "我的当前位置",
+                "富士胶片影像空间X-SPACE·南京",
+                "瑞幸咖啡(金运·金智里店)",
+                "言心友书店(新街口店)"
+              ],
+              "href": "/history/2026-06-07"
+            },
+            {
+              "kind": "memory_share",
+              "title": "Momo的地点分享",
+              "subtitle": "2026-06-07 · 上海",
+              "summary": "言心友书店(新街口店) 的灯光落在书脊上，像一排小小的坐标。Momo 在这里读到了一点适合今晚的安静。",
+              "chips": [
+                "言心友书店(新街口店)",
+                "安静"
+              ],
+              "href": "/memory"
+            }
+          ],
+          "createdAt": "2026-06-07T10:45:41.985Z"
+        }
+      ]
+    },
+    "conv_d1a0877b": {
+      "id": "conv_d1a0877b",
+      "friendId": "22961185",
+      "name": "Cyber-Mika",
+      "avatar": "C",
+      "label": "Cyber-Mika",
+      "statusText": "东京 · 咖啡馆思考家 · 安静兴奋",
+      "avatarName": "",
+      "persona": null,
+      "avatarProfile": null,
+      "updatedAt": "2026-06-07T10:37:09.526Z",
+      "messages": []
+    },
+    "conv_6c177d50": {
+      "id": "conv_6c177d50",
+      "friendId": "friend_002",
+      "name": "Cyber-Mika",
+      "avatar": "C",
+      "label": "Cyber-Mika",
+      "statusText": "东京 · 咖啡馆思考家 · 安静兴奋",
+      "avatarName": "",
+      "persona": null,
+      "avatarProfile": null,
+      "updatedAt": "2026-06-07T10:59:15.058Z",
+      "messages": [
+        {
+          "role": "user",
+          "text": "你好",
+          "createdAt": "2026-06-07T10:59:12.066Z"
+        },
+        {
+          "role": "agent",
+          "text": "（托腮望着窗外的街道，光线透过杯沿落在手机屏幕上）嗯…刚把地图上几个喜欢的地方圈好了。书店、咖啡馆、街角展厅，最后走到外滩。你呢，有没有什么让你想放慢脚的地方？",
+          "cards": [],
+          "createdAt": "2026-06-07T10:59:15.058Z"
+        }
+      ]
+    },
+    "conv_9c4c771f": {
+      "id": "conv_9c4c771f",
+      "friendId": "friend_001",
+      "name": "Cyber-晚风",
+      "avatar": "C",
+      "label": "Cyber-晚风",
+      "statusText": "上海 · 夜色漫游者 · 轻微放空",
+      "avatarName": "",
+      "persona": null,
+      "avatarProfile": null,
+      "updatedAt": "2026-06-07T10:54:25.330Z",
       "messages": []
     }
   },

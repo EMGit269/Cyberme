@@ -13,6 +13,29 @@ type RequestOptions = RequestInit & {
   bodyJson?: unknown;
 };
 
+type ChatKnowledgeContext = {
+  journalHistory?: Array<{
+    journal_id: string;
+    date: string;
+    mood: string;
+    route_summary: string;
+    content: string;
+    city?: string;
+    virtual_name?: string;
+    route_points: Array<{ name: string; type: string }>;
+  }>;
+  memoryArchive?: Array<{
+    placeId: string;
+    name: string;
+    type: string;
+    city: string;
+    date: string;
+    moodTag: string;
+    diaryText: string;
+    image: string;
+  }>;
+};
+
 const BROWSER_BACKEND_ORIGIN = "http://127.0.0.1:3001";
 
 function resolveApiPath(path: string) {
@@ -94,10 +117,17 @@ export function deleteConversation(conversationId: string) {
   });
 }
 
-export function sendMessage(conversationId: string, text: string) {
+export function sendMessage(conversationId: string, text: string, context?: ChatKnowledgeContext) {
   return request<ConversationPayload>(`/api/conversations/${encodeURIComponent(conversationId)}/messages`, {
     method: "POST",
-    bodyJson: { text }
+    bodyJson: { text, context }
+  });
+}
+
+export function deleteMessage(conversationId: string, messageId: string) {
+  return request<ConversationPayload>(`/api/conversations/${encodeURIComponent(conversationId)}/messages`, {
+    method: "DELETE",
+    bodyJson: { messageId }
   });
 }
 

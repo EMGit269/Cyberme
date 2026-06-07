@@ -4017,6 +4017,10 @@ button.console-item {
   background: #fff7c7;
 }
 
+.message-card.is-pending {
+  background: rgba(255, 255, 255, 0.84);
+}
+
 .message-meta {
   display: flex;
   justify-content: space-between;
@@ -4030,6 +4034,61 @@ button.console-item {
   margin: 0;
   white-space: pre-wrap;
   line-height: 1.55;
+}
+
+.typing-indicator {
+  color: var(--text-soft);
+  letter-spacing: 0.02em;
+  animation: typingPulse 1.1s ease-in-out infinite;
+}
+
+.message-share-grid {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.message-share-card {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--text-main);
+  text-decoration: none;
+}
+
+.message-share-card strong {
+  font-size: 14px;
+  color: var(--text-strong);
+}
+
+.message-share-card span {
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.message-share-card p {
+  margin: 0;
+  color: var(--text-main);
+  line-height: 1.6;
+}
+
+.message-share-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.message-share-tags em {
+  padding: 4px 8px;
+  border: 1px solid var(--border-yellow);
+  border-radius: 999px;
+  background: var(--brand-yellow-soft);
+  color: var(--text-main);
+  font-style: normal;
+  font-size: 12px;
 }
 
 .quick-prompt-bar,
@@ -4084,6 +4143,17 @@ button.console-item {
 
 .composer-shell .console-action {
   min-height: 84px;
+}
+
+@keyframes typingPulse {
+  0%,
+  100% {
+    opacity: 0.52;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 .console-empty,

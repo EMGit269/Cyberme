@@ -331,6 +331,21 @@ export function saveFriendChatHistory(friendId: string, messages: FriendChatMess
   syncFriendLastMessage(friendId, messages.at(-1)?.createdAt);
 }
 
+export function clearFriendChatHistory(friendId: string) {
+  if (typeof window === "undefined") return;
+
+  const chats = getFriendChats();
+  if (!chats[friendId]) return;
+
+  const { [friendId]: _removed, ...rest } = chats;
+  window.localStorage.setItem(FRIEND_CHATS_KEY, JSON.stringify(rest));
+
+  const friendRecord = getFriendList().find((item) => item.friendId === friendId);
+  if (friendRecord?.addedAt) {
+    syncFriendLastMessage(friendId, friendRecord.addedAt);
+  }
+}
+
 function syncFriendLastMessage(friendId: string, lastMessageAt?: string) {
   if (typeof window === "undefined" || !lastMessageAt) return;
 
