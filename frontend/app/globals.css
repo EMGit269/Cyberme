@@ -952,7 +952,7 @@ button {
 
 .mini-map {
   position: relative;
-  height: 210px;
+  height: 420px;
   overflow: hidden;
   border: 1px solid rgba(254, 228, 92, 0.2);
   border-radius: 16px;
@@ -1057,6 +1057,7 @@ button {
   font-size: 12px;
   font-weight: 700;
   box-shadow: 0 10px 24px rgba(31, 41, 51, 0.12);
+  white-space: nowrap;
 }
 
 .map-overlay-copy {
@@ -1102,6 +1103,11 @@ button {
   gap: 10px;
 }
 
+.fixed-scroll-panel {
+  min-height: 300px;
+  max-height: 300px;
+}
+
 .map-quick-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1143,6 +1149,22 @@ button {
 .agent-output-list {
   display: grid;
   gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.fixed-scroll-panel .agent-output-list {
+  align-content: start;
+}
+
+.agent-output-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.agent-output-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.35);
 }
 
 .agent-output-item {
@@ -1263,13 +1285,23 @@ button {
   position: relative;
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
-  padding: 5px;
+  width: 72px;
+  min-height: 92px;
+  padding: 6px 6px 18px;
   border: 2px solid rgba(255, 255, 255, 0.96);
-  border-radius: 18px;
+  border-radius: 22px;
   background: rgba(17, 24, 39, 0.94);
   box-shadow: 0 12px 28px rgba(17, 24, 39, 0.28);
+}
+
+.map-avatar-marker-image {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 68px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .map-avatar-marker img {
@@ -1334,6 +1366,63 @@ button {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.55;
+}
+
+.history-list {
+  display: grid;
+  gap: 14px;
+}
+
+.history-list-card {
+  display: grid;
+  gap: 10px;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.history-list-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(254, 228, 92, 0.82);
+  box-shadow: 0 14px 28px rgba(31, 41, 51, 0.1);
+}
+
+.history-list-copy {
+  margin: 0;
+  color: var(--text-soft);
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.history-list-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  color: var(--text-soft);
+  font-size: 13px;
+}
+
+.history-list-footer strong {
+  color: var(--text-strong);
+  margin-left: auto;
+}
+
+.history-detail-card {
+  display: grid;
+  gap: 14px;
+}
+
+.history-detail-map {
+  min-height: 320px;
+  height: auto;
+}
+
+.history-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .social-tab-panel {
@@ -2084,7 +2173,7 @@ button {
   }
 
   .mini-map {
-    height: 280px;
+    height: 560px;
   }
 
   .friends-list {
@@ -2611,9 +2700,10 @@ button {
 
 
 .console-screen {
-  height: 100svh;
+  min-height: 100svh;
   padding: 16px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   background:
     radial-gradient(circle at top right, rgba(254, 228, 92, 0.18), transparent 22%),
     radial-gradient(circle at left center, rgba(246, 214, 66, 0.14), transparent 28%),
@@ -2628,7 +2718,7 @@ button {
   flex-direction: column;
   gap: 10px;
   width: min(1480px, 100%);
-  height: 100%;
+  min-height: calc(100svh - 32px);
   margin: 0 auto;
 }
 
@@ -2686,6 +2776,10 @@ button {
 }
 
 .console-sidebar {
+  overflow: hidden;
+}
+
+.console-main {
   overflow: hidden;
 }
 
@@ -2762,29 +2856,6 @@ button {
   opacity: 0.45;
 }
 
-.console-runtime {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding: 12px 14px;
-  border: 1px solid var(--border-soft);
-  border-radius: 14px;
-  background: var(--bg-card);
-  color: var(--text-soft);
-}
-
-.status-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 999px;
-  background: rgba(31, 41, 51, 0.18);
-}
-
-.status-dot.is-online {
-  background: #22c55e;
-  box-shadow: 0 0 12px rgba(34, 197, 94, 0.35);
-}
-
 .console-list,
 .map-persona-list,
 .message-stack,
@@ -2814,6 +2885,8 @@ button {
   display: flex;
   gap: 12px;
   align-items: flex-start;
+  min-height: 92px;
+  max-height: 92px;
   padding: 12px;
   border: 1px solid var(--border-soft);
   border-radius: 16px;
@@ -2846,6 +2919,7 @@ button {
   flex: 1;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .console-item-copy span,
@@ -2861,16 +2935,58 @@ button {
   color: var(--text-soft);
 }
 
+.console-item-copy strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.console-item-summary {
+  display: -webkit-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  word-break: break-word;
+}
+
 .console-item-tools {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  color: var(--text-soft);
-  font-size: 12px;
+  flex: 0 0 auto;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
 }
 
-.console-tool.is-danger {
+.console-tool-button {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--text-soft);
+}
+
+.console-tool-button:hover {
+  border-color: var(--border-yellow);
+  background: var(--brand-yellow-light);
+  color: var(--text-strong);
+}
+
+.console-tool-button.is-danger {
   color: #dc2626;
+}
+
+.console-tool-button.is-danger:hover {
+  border-color: rgba(220, 38, 38, 0.24);
+  background: rgba(220, 38, 38, 0.06);
 }
 
 .console-header,
@@ -2889,7 +3005,9 @@ button {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  border: 1px solid var(--border-soft);
   border-radius: 22px;
+  background: rgba(255, 255, 255, 0.66);
 }
 
 .message-time-divider {
@@ -3061,8 +3179,12 @@ button {
 
 @media (max-width: 720px) {
   .console-screen {
-    height: 100svh;
-    padding: 16px;
+    min-height: 100svh;
+    padding: 12px 12px 20px;
+  }
+
+  .console-page-shell {
+    min-height: calc(100svh - 32px);
   }
 
   .message-scroll-region {

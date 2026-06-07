@@ -126,6 +126,12 @@ export function saveTodayEvent(conversationId: string, payload: TodayEvent) {
   });
 }
 
+export function clearTodayEvent(conversationId: string) {
+  return request<{ ok: true }>(`/api/conversations/${encodeURIComponent(conversationId)}/today-event`, {
+    method: "DELETE"
+  });
+}
+
 export function createExploreResult(conversationId: string, prompt: string) {
   return request<ExploreResult>(`/api/conversations/${encodeURIComponent(conversationId)}/explore`, {
     method: "POST",
@@ -152,6 +158,7 @@ export function createExploreRouteResult(
     };
     planningStartTime?: string;
     dayEndTime?: string;
+    developerMode?: boolean;
     minStops?: number;
     maxCandidatesPerSearch?: number;
     maxStops?: number;
@@ -184,6 +191,7 @@ export function createExploreStepResult(
     };
     planningStartTime?: string;
     dayEndTime?: string;
+    developerMode?: boolean;
     minStops?: number;
     maxCandidatesPerSearch?: number;
     maxStops?: number;

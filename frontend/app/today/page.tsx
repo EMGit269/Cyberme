@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CyberBackdrop } from "@/components/CyberBackdrop";
 import { TodayMapExplorer } from "@/components/today/TodayMapExplorer";
+import { getCurrentAccount, logoutLocalAccount, syncCurrentProfileToActiveAccount } from "@/lib/auth";
 import type { CyberAvatar, PersonaSnapshot } from "@/lib/cyberme";
 import { STORAGE_KEYS, buildCyberAvatar, display, saveToLocalStorage } from "@/lib/cyberme";
 import type { DailyStory, TodayContext } from "@/lib/cybermeApi";
@@ -14,7 +15,8 @@ import {
   generateDailyStory,
   getCyberMeProfile,
   getExploreButtonText,
-  getTodayContext
+  getTodayContext,
+  getTodayContextWithWeather
 } from "@/lib/cybermeApi";
 
 type ActiveTab = "explore" | "social" | "features" | "profile";
@@ -24,7 +26,7 @@ const fallbackAvatar: CyberAvatar = {
   persona_id: "mock_persona",
   user_id: "mock_user",
   display_name: "CyberMe-01",
-  status_line: "正在城市里替你缓慢移动。",
+  status_line: "正在城市里替你慢慢移动。",
   archetype_id: 2,
   archetype_key: "night_wanderer",
   archetype_name: "夜色漫游者",
@@ -32,7 +34,7 @@ const fallbackAvatar: CyberAvatar = {
   avatar_image: "/cyberme-avatars/male_02_night_wanderer.png",
   visual_style: "night_walker",
   avatar_prompt: "",
-  persona_summary: "安静、敏感，擅长在城市边缘收集情绪。",
+  persona_summary: "安静、敏锐，擅长在城市边缘收集情绪。",
   city_summary: "偏好慢路线和夜色。",
   tone_summary: "温柔但克制。",
   created_at: new Date().toISOString()
@@ -40,6 +42,7 @@ const fallbackAvatar: CyberAvatar = {
 
 export default function TodayPage() {
   const router = useRouter();
+  const [ready, setReady] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>("explore");
   const [persona, setPersona] = useState<PersonaSnapshot | null>(null);
   const [avatar, setAvatar] = useState<CyberAvatar>(fallbackAvatar);
@@ -47,27 +50,88 @@ export default function TodayPage() {
   const [dailyStory, setDailyStory] = useState<DailyStory>(() => generateDailyStory(null, getTodayContext(null)));
 
   useEffect(() => {
+    const account = getCurrentAccount();
+    if (!account) {
+      router.replace("/login");
+      return;
+    }
+
     const profile = getCyberMeProfile();
     const nextAvatar = profile.avatar ?? (profile.persona ? buildCyberAvatar(profile.persona) : fallbackAvatar);
 
     if (profile.persona && !profile.avatar) {
       saveToLocalStorage(STORAGE_KEYS.cyberAvatar, nextAvatar);
+      syncCurrentProfileToActiveAccount();
     }
 
-    const context = getTodayContext(profile.persona);
+    const fallbackContext = getTodayContext(profile.persona);
     setPersona(profile.persona);
     setAvatar(nextAvatar);
-    setTodayContext(context);
-    setDailyStory(generateDailyStory(profile.persona, context));
-  }, []);
+    setTodayContext(fallbackContext);
+    setDailyStory(generateDailyStory(profile.persona, fallbackContext));
+    setReady(true);
+
+    let cancelled = false;
+    void getTodayContextWithWeather(profile.persona).then((context) => {
+      if (cancelled) return;
+      setTodayContext(context);
+      setDailyStory(generateDailyStory(profile.persona, context));
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
 
   function handleExploreAction() {
     router.push("/journal/today");
   }
 
   function handleClearData() {
+    logoutLocalAccount();
     clearCyberMeLocalData();
     router.push("/");
+  }
+
+  function handleUpdateAvatarName(nextName: string) {
+    const trimmedName = nextName.trim();
+    if (!trimmedName || !persona) return;
+
+    const nextPersona: PersonaSnapshot = {
+      ...persona,
+      basic_identity: {
+        ...persona.basic_identity,
+        avatar_name: trimmedName
+      }
+    };
+
+    const nextAvatar: CyberAvatar = {
+      ...avatar,
+      display_name: trimmedName
+    };
+
+    saveToLocalStorage(STORAGE_KEYS.personaSnapshot, nextPersona);
+    saveToLocalStorage(STORAGE_KEYS.cyberAvatar, nextAvatar);
+    syncCurrentProfileToActiveAccount();
+    setPersona(nextPersona);
+    setAvatar(nextAvatar);
+  }
+
+  if (!ready) {
+    return (
+      <main className="cyber-screen app-screen">
+        <CyberBackdrop />
+        <section className="phone-frame main-app-frame">
+          <div className="main-tab-panel">
+            <div className="main-header">
+              <p className="eyebrow">CYBERME</p>
+              <h1 className="page-title">正在进入</h1>
+              <p className="page-subtitle">正在检查登录状态并恢复你的虚拟人物档案。</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    );
   }
 
   return (
@@ -78,8 +142,8 @@ export default function TodayPage() {
           {[
             { key: "explore", label: "探索", icon: "🗺️" },
             { key: "social", label: "社交", icon: "💬" },
-            { key: "features", label: "更多功能", icon: "✦" },
-            { key: "profile", label: "个人中心", icon: "👤" }
+            { key: "features", label: "功能", icon: "✦" },
+            { key: "profile", label: "我的", icon: "👤" }
           ].map((tab) => (
             <button
               key={tab.key}
@@ -96,7 +160,6 @@ export default function TodayPage() {
         {activeTab === "explore" ? (
           <ExploreTab
             avatar={avatar}
-            persona={persona}
             todayContext={todayContext}
             dailyStory={dailyStory}
             onExploreAction={handleExploreAction}
@@ -104,7 +167,14 @@ export default function TodayPage() {
         ) : null}
         {activeTab === "social" ? <SocialTab avatar={avatar} /> : null}
         {activeTab === "features" ? <FeaturesTab /> : null}
-        {activeTab === "profile" ? <ProfileTab persona={persona} avatar={avatar} onClearData={handleClearData} /> : null}
+        {activeTab === "profile" ? (
+          <ProfileTab
+            persona={persona}
+            avatar={avatar}
+            onClearData={handleClearData}
+            onUpdateAvatarName={handleUpdateAvatarName}
+          />
+        ) : null}
       </section>
     </main>
   );
@@ -112,13 +182,11 @@ export default function TodayPage() {
 
 function ExploreTab({
   avatar,
-  persona,
   todayContext,
   dailyStory,
   onExploreAction
 }: {
   avatar: CyberAvatar;
-  persona: PersonaSnapshot | null;
   todayContext: TodayContext;
   dailyStory: DailyStory;
   onExploreAction: () => void;
@@ -128,7 +196,7 @@ function ExploreTab({
       <div className="main-header">
         <p className="eyebrow">CYBERME CITY ENGINE</p>
         <h1 className="page-title">今日探索</h1>
-        <p className="page-subtitle">你的 CyberMe 正在城市里替你生活一小段，也可以直接发起地图探索。</p>
+        <p className="page-subtitle">今天的城市线索、路线与状态都可以从这里开始查看。</p>
       </div>
 
       <section className="dashboard-card">
@@ -185,8 +253,8 @@ function SocialTab({ avatar }: { avatar: CyberAvatar }) {
   const features = [
     {
       key: "chat",
-      title: "和 CyberMe 聊天",
-      description: "进入已经接好后端的真实对话页。",
+      title: "聊天",
+      description: "进入对话页，继续今天的交流。",
       href: "/chat",
       button: "进入聊天"
     },
@@ -199,10 +267,10 @@ function SocialTab({ avatar }: { avatar: CyberAvatar }) {
     },
     {
       key: "friends",
-      title: "遇见其他 CyberMe",
-      description: "查看本地 mock 的朋友广场页面。",
+      title: "朋友广场",
+      description: "看看别人的城市动态和路线灵感。",
       href: "/friends",
-      button: "进入交友"
+      button: "进入广场"
     }
   ];
 
@@ -211,7 +279,7 @@ function SocialTab({ avatar }: { avatar: CyberAvatar }) {
       <div className="main-header">
         <p className="eyebrow">CYBERME SOCIAL GRID</p>
         <h1 className="page-title">社交</h1>
-        <p className="page-subtitle">和你的 CyberMe 对话，也可以进入更多外围页面。</p>
+        <p className="page-subtitle">从这里进入聊天、地图和朋友广场。</p>
       </div>
 
       <section className="dashboard-card social-status-card">
@@ -243,9 +311,9 @@ function SocialTab({ avatar }: { avatar: CyberAvatar }) {
 
 function FeaturesTab() {
   const features = [
-    { key: "map", title: "出行规划", description: "使用已接入后端的真实地图能力。", href: "/map" },
+    { key: "map", title: "出行规划", description: "查看路线与地图详情。", href: "/map" },
     { key: "achievements", title: "城市成就", description: "查看探索中掉落的成就徽章。", href: "/achievements" },
-    { key: "emotion", title: "情绪系统", description: "对比 CyberMe 与你的今日情绪状态。", href: "/emotion" },
+    { key: "emotion", title: "情绪状态", description: "看看今天的情绪变化。", href: "/emotion" },
     { key: "history", title: "历史日志", description: "查看过去的本地日志记录。", href: "/history" },
     { key: "memory", title: "记忆档案", description: "预留给长期记忆与情绪关键词。", href: "/memory" }
   ];
@@ -279,23 +347,31 @@ function FeaturesTab() {
 function ProfileTab({
   persona,
   avatar,
-  onClearData
+  onClearData,
+  onUpdateAvatarName
 }: {
   persona: PersonaSnapshot | null;
   avatar: CyberAvatar;
   onClearData: () => void;
+  onUpdateAvatarName: (nextName: string) => void;
 }) {
+  const [avatarNameDraft, setAvatarNameDraft] = useState(avatar.display_name);
+
+  useEffect(() => {
+    setAvatarNameDraft(avatar.display_name);
+  }, [avatar.display_name]);
+
   if (!persona) {
     return (
       <div className="main-tab-panel">
         <div className="main-header">
           <p className="eyebrow">PROFILE</p>
           <h1 className="page-title">个人中心</h1>
-          <p className="page-subtitle">这里会保存你和 CyberMe 的基础信息。</p>
+          <p className="page-subtitle">这里会保存你的基础信息与偏好。</p>
         </div>
         <section className="dashboard-card empty-profile-card">
-          <h2>还没有生成 CyberMe</h2>
-          <p className="soft-note">请先完成定制问卷，让系统认识你。</p>
+          <h2>还没有完成档案</h2>
+          <p className="soft-note">先完成定制问卷，再回来查看这里。</p>
           <Link className="primary-button full" href="/questionnaire">
             去定制
           </Link>
@@ -309,7 +385,7 @@ function ProfileTab({
       <div className="main-header">
         <p className="eyebrow">PROFILE</p>
         <h1 className="page-title">个人中心</h1>
-        <p className="page-subtitle">查看你和 CyberMe 的当前档案。</p>
+        <p className="page-subtitle">查看当前档案与偏好设置。</p>
       </div>
 
       <section className="dashboard-card profile-hero-card">
@@ -318,6 +394,23 @@ function ProfileTab({
         </div>
         <h2>{avatar.display_name}</h2>
         <p className="status-line">{avatar.status_line}</p>
+        <label className="field-label" style={{ marginTop: "1rem", textAlign: "left", width: "100%" }}>
+          虚拟人物名称
+          <input
+            className="text-input"
+            value={avatarNameDraft}
+            onChange={(event) => setAvatarNameDraft(event.target.value)}
+            placeholder="输入新的虚拟人物名称"
+          />
+        </label>
+        <button
+          className="secondary-button full"
+          type="button"
+          disabled={!avatarNameDraft.trim() || avatarNameDraft.trim() === avatar.display_name}
+          onClick={() => onUpdateAvatarName(avatarNameDraft)}
+        >
+          保存虚拟人物名称
+        </button>
         <div className="stats-grid">
           <InfoItem label="形象名称" value={avatar.archetype_name} />
           <InfoItem label="默认城市" value={persona.basic_identity.base_city || "未填写"} />
@@ -332,10 +425,10 @@ function ProfileTab({
       <section className="dashboard-card settings-card">
         <h2>设置</h2>
         <Link className="secondary-button full" href="/questionnaire">
-          重新定制 CyberMe
+          重新定制档案
         </Link>
         <button className="secondary-button full" type="button" onClick={onClearData}>
-          清除本地数据
+          退出登录并清除本地数据
         </button>
       </section>
     </div>

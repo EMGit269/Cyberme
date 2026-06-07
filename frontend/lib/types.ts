@@ -174,9 +174,12 @@ export type ExploreMeta = {
   dayEndTime?: string;
   completionReason?: string;
   feasibleStopCount?: number;
+  developerMode?: boolean;
   phase?: "in_progress" | "completed";
   nextActionAt?: string;
   currentStopName?: string;
+  currentStatusKey?: string;
+  currentStatusLabel?: string;
   stopCount?: number;
   endedBy?: "time_limit" | "max_stops" | "no_candidates" | "after_20" | "completed";
   endedAt?: string;

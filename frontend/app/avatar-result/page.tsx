@@ -14,6 +14,7 @@ import {
   saveToLocalStorage
 } from "@/lib/cyberme";
 import { CyberBackdrop } from "@/components/CyberBackdrop";
+import { syncCurrentProfileToActiveAccount } from "@/lib/auth";
 
 export default function AvatarResultPage() {
   const [persona, setPersona] = useState<PersonaSnapshot | null>(null);
@@ -26,6 +27,7 @@ export default function AvatarResultPage() {
     if (!storedPersona) return;
     const builtAvatar = buildCyberAvatar(storedPersona);
     saveToLocalStorage(STORAGE_KEYS.cyberAvatar, builtAvatar);
+    syncCurrentProfileToActiveAccount();
     setPersona(storedPersona);
     setAvatar(builtAvatar);
   }, []);

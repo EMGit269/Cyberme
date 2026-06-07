@@ -10,6 +10,7 @@ export const STORAGE_KEYS = {
 
 export type BasicInfo = {
   nickname: string;
+  avatar_name: string;
   gender: string;
   age_range: string;
   occupation: string;
@@ -38,6 +39,7 @@ export type PersonaSnapshot = {
   persona_id: string;
   basic_identity: {
     nickname: string;
+    avatar_name: string;
     gender: string;
     age_range: string;
     occupation: string;
@@ -352,6 +354,7 @@ export function buildPersonaSnapshot(basicInfo: BasicInfo, answers: StoredAnswer
     persona_id: `persona_${Date.now()}`,
     basic_identity: {
       nickname: basicInfo.nickname,
+      avatar_name: basicInfo.avatar_name,
       gender: basicInfo.gender,
       age_range: basicInfo.age_range,
       occupation: basicInfo.occupation === "other" && basicInfo.occupation_other ? basicInfo.occupation_other : basicInfo.occupation,
@@ -450,9 +453,10 @@ CyberMe 的行动路线需要有情绪逻辑，既符合用户${display("life_pa
 
 export function buildCyberAvatar(personaSnapshot: PersonaSnapshot): CyberAvatar {
   const nickname = personaSnapshot.basic_identity.nickname?.trim();
+  const avatarName = personaSnapshot.basic_identity.avatar_name?.trim();
   const city = personaSnapshot.city_bias.base_city || "城市";
   const relationship = personaSnapshot.basic_identity.avatar_relationship;
-  const displayName = nickname ? `${nickname} 的 CyberMe` : "CyberMe-01";
+  const displayName = avatarName || (nickname ? `${nickname} 的 CyberMe` : "CyberMe-01");
   const selectedArchetype = selectAvatarArchetype(personaSnapshot);
   const { genderVersion, avatarImage } = selectAvatarAsset(personaSnapshot, selectedArchetype);
   const relationshipLine: Record<string, string> = {

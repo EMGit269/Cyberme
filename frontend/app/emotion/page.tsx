@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CyberBackdrop } from "@/components/CyberBackdrop";
 import type { CyberAvatar, PersonaSnapshot } from "@/lib/cyberme";
 import type { DailyStory, TodayContext } from "@/lib/cybermeApi";
-import { generateDailyStory, getCyberMeProfile, getTodayContext } from "@/lib/cybermeApi";
+import { generateDailyStory, getCyberMeProfile, getTodayContext, getTodayContextWithWeather } from "@/lib/cybermeApi";
 import {
   type CyberMeEmotion,
   type EmotionGapAnalysis,
@@ -33,17 +33,31 @@ export default function EmotionPage() {
 
   useEffect(() => {
     const profile = getCyberMeProfile();
-    const context = getTodayContext(profile.persona);
-    const story = generateDailyStory(profile.persona, context);
-    const generated = generateCyberMeEmotion(profile.persona, story, context);
-    const saved = loadTodayEmotionRecord(context.date);
+    const fallbackContext = getTodayContext(profile.persona);
+    const fallbackStory = generateDailyStory(profile.persona, fallbackContext);
+    const fallbackEmotion = generateCyberMeEmotion(profile.persona, fallbackStory, fallbackContext);
+    const saved = loadTodayEmotionRecord(fallbackContext.date);
 
     setPersona(profile.persona);
     setAvatar(profile.avatar ?? mockCyberAvatar);
-    setTodayContext(context);
-    setDailyStory(story);
-    setCyberEmotion(generated);
+    setTodayContext(fallbackContext);
+    setDailyStory(fallbackStory);
+    setCyberEmotion(fallbackEmotion);
     setUserEmotion(saved?.userEmotion ?? createDefaultUserEmotion());
+
+    let cancelled = false;
+    void getTodayContextWithWeather(profile.persona).then((context) => {
+      if (cancelled) return;
+      const story = generateDailyStory(profile.persona, context);
+      const generated = generateCyberMeEmotion(profile.persona, story, context);
+      setTodayContext(context);
+      setDailyStory(story);
+      setCyberEmotion(generated);
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const gapAnalysis = useMemo(() => {

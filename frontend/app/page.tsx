@@ -2,8 +2,11 @@
 
 import Link from "next/link";
 import { CyberBackdrop } from "@/components/CyberBackdrop";
+import { getCurrentAccount } from "@/lib/auth";
 
 export default function HomePage() {
+  const currentAccount = getCurrentAccount();
+
   return (
     <main className="cyber-screen welcome-screen">
       <CyberBackdrop />
@@ -11,7 +14,9 @@ export default function HomePage() {
         <p className="eyebrow">PERSONA SNAPSHOT / CYBER AVATAR</p>
         <h1 className="brand-title">CYBERME</h1>
         <p className="brand-subtitle">
-          先生成你的赛博分身，再进入今天、对话和地图探索组成的完整流程。
+          {currentAccount
+            ? `欢迎回来，${currentAccount.name}。继续进入今天、对话和地图探索。`
+            : "先登录或注册，再生成你的虚拟人物并进入完整流程。"}
         </p>
 
         <div className="avatar-stage" aria-hidden="true">
@@ -28,12 +33,25 @@ export default function HomePage() {
         </div>
 
         <div className="result-actions">
-          <Link className="primary-button full" href="/questionnaire">
-            开始定制
-          </Link>
-          <Link className="secondary-button full" href="/today">
-            直接进入主界面
-          </Link>
+          {currentAccount ? (
+            <>
+              <Link className="primary-button full" href="/today">
+                进入主界面
+              </Link>
+              <Link className="secondary-button full" href="/questionnaire">
+                继续定制
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link className="primary-button full" href="/register">
+                注册账号
+              </Link>
+              <Link className="secondary-button full" href="/login">
+                已有账号，去登录
+              </Link>
+            </>
+          )}
         </div>
       </section>
     </main>

@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { AchievementImage } from "@/components/AchievementImage";
 import { CyberBackdrop } from "@/components/CyberBackdrop";
 import { ACHIEVEMENTS, AchievementRarity } from "@/data/achievements";
 import {
@@ -96,7 +96,7 @@ export default function AchievementsPage() {
               >
                 <span className="achievement-card-number">{String(achievement.id).padStart(2, "0")}</span>
                 <span className="achievement-image-wrap">
-                  <Image src={achievement.image} alt={achievement.name} width={92} height={92} />
+                  <AchievementImage src={achievement.image} alt={achievement.name} width={92} height={92} />
                 </span>
                 <strong>{achievement.unlocked ? achievement.name : "未获得"}</strong>
                 <span>{achievement.rarityLabel}</span>
@@ -132,7 +132,7 @@ function AchievementModal({ achievement, onClose }: { achievement: AchievementWi
           ×
         </button>
         <div className={isUnlocked ? "achievement-modal-image" : "achievement-modal-image locked"}>
-          <Image src={achievement.image} alt={achievement.name} width={150} height={150} />
+          <AchievementImage src={achievement.image} alt={achievement.name} width={150} height={150} />
         </div>
         <p className="achievement-number">NO. {String(achievement.id).padStart(2, "0")} · {achievement.rarityLabel}</p>
         <h2>{achievement.name}</h2>

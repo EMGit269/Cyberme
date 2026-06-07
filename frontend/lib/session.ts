@@ -31,7 +31,11 @@ export function buildConversationSeed() {
   const avatar = getStoredAvatar();
   if (!persona || !avatar) return null;
 
-  const displayName = avatar.display_name || persona.basic_identity.nickname || "CyberMe";
+  const displayName =
+    avatar.display_name
+    || persona.basic_identity.avatar_name
+    || persona.basic_identity.nickname
+    || "CyberMe";
   const friendId = persona.user_id.replace(/\D/g, "").slice(-8).padStart(8, "0");
 
   return {
@@ -39,6 +43,7 @@ export function buildConversationSeed() {
     label: displayName,
     name: displayName,
     avatar: displayName.slice(0, 1).toUpperCase(),
+    avatarName: persona.basic_identity.avatar_name || avatar.display_name || "",
     statusText: avatar.status_line || "已同步你的赛博分身",
     persona,
     avatarProfile: avatar

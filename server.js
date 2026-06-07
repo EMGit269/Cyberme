@@ -18,6 +18,8 @@ const DEEPSEEK_BASE_URL = (process.env.DEEPSEEK_BASE_URL || "https://api.deepsee
 const AMAP_WEB_API_KEY = process.env.AMAP_WEB_API_KEY || "";
 const AMAP_JS_API_KEY = process.env.AMAP_JS_API_KEY || "";
 const AMAP_JS_SECURITY_CODE = process.env.AMAP_JS_SECURITY_CODE || "";
+const WEATHER_API_KEY = process.env.NEXT_PUBLIC_WEATHER_API_KEY || process.env.WEATHER_API_KEY || "";
+const WEATHER_API_HOST = process.env.NEXT_PUBLIC_WEATHER_API_HOST || process.env.WEATHER_API_HOST || "devapi.qweather.com";
 const API_CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS",
@@ -56,6 +58,26 @@ const MODE_LABELS = {
   walking: "步行",
   bicycling: "骑行",
   electrobike: "电动车"
+};
+
+const VIRTUAL_STATUS_OPTIONS = {
+  preparing: "准备出发",
+  route_walking: "赶路中",
+  route_driving: "赶路中",
+  route_bicycling: "骑行中",
+  route_electrobike: "骑行中",
+  cafe: "喝咖啡中",
+  bookstore: "阅读中",
+  food: "觅食中",
+  dessert: "休息中",
+  exhibition: "逛展中",
+  park: "散步中",
+  riverside: "观景中",
+  shopping: "逛店中",
+  fitness: "运动中",
+  nightlife: "夜游中",
+  generic_stop: "探店中",
+  completed: "已收工"
 };
 
 function loadEnvFile() {
@@ -222,10 +244,36 @@ function cloneJson(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+function firstNonEmptyString(...values) {
+  for (const value of values) {
+    if (typeof value === "string" && value.trim()) {
+      return value.trim();
+    }
+  }
+  return "";
+}
+
 function clampNumber(value, min, max, fallback) {
   const number = Number(value);
   if (!Number.isFinite(number)) return fallback;
   return Math.min(max, Math.max(min, number));
+}
+
+function isInvalidLocationName(value) {
+  if (typeof value !== "string") {
+    return true;
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return true;
+  }
+
+  return /^[?？�\s]+$/.test(trimmed);
+}
+
+function sanitizeLocationName(value, fallbackName = "未命名位置") {
+  return isInvalidLocationName(value) ? fallbackName : value.trim();
 }
 
 function normalizeStoredLocation(point, fallbackName = "未命名位置") {
@@ -236,7 +284,7 @@ function normalizeStoredLocation(point, fallbackName = "未命名位置") {
   }
 
   return {
-    name: point?.name || fallbackName,
+    name: sanitizeLocationName(point?.name, fallbackName),
     longitude,
     latitude,
     location: point?.location || `${longitude},${latitude}`
@@ -263,7 +311,10 @@ function normalizeSavedPlan(plan) {
     modeLabel: typeof plan.modeLabel === "string" ? plan.modeLabel : (MODE_LABELS[plan.mode] || "步行"),
     distance: Number(plan.distance || 0),
     duration: Number(plan.duration || 0),
-    points: cloneJson(points),
+    points: cloneJson(points).map((point, index) => ({
+      ...point,
+      name: sanitizeLocationName(point?.name, index === 0 ? "当前位置" : `节点 ${index + 1}`)
+    })),
     steps: cloneJson(steps),
     pathCoordinates: cloneJson(pathCoordinates)
   };
@@ -278,7 +329,7 @@ function normalizeSavedNearbyShops(items) {
     .filter((item) => item && item.location && Number.isFinite(Number(item.location.lng)) && Number.isFinite(Number(item.location.lat)))
     .map((item, index) => ({
       id: item.id || `saved_shop_${index + 1}`,
-      name: item.name || `节点 ${index + 1}`,
+      name: sanitizeLocationName(item.name, `节点 ${index + 1}`),
       address: item.address || "",
       type: item.type || "",
       queryKeyword: item.queryKeyword || "",
@@ -300,7 +351,7 @@ function normalizeSavedStops(items) {
 
       return {
         id: item.id || `stop_${index + 1}`,
-        name: item.name || `节点 ${index + 1}`,
+        name: sanitizeLocationName(item.name, `节点 ${index + 1}`),
         type: item.type || item.tag || "",
         address: item.address || "",
         location,
@@ -342,6 +393,25 @@ function normalizeSavedRouteSegments(items) {
     .filter(Boolean);
 }
 
+function resolveSeedDisplayName(seed = {}) {
+  return firstNonEmptyString(
+    seed.name,
+    seed.label,
+    seed.avatarName,
+    seed.avatar_name,
+    seed.avatarProfile?.display_name,
+    seed.persona?.basic_identity?.avatar_name,
+    seed.persona?.basic_identity?.nickname
+  );
+}
+
+function resolveSeedStatusText(seed = {}) {
+  return firstNonEmptyString(
+    seed.statusText,
+    seed.avatarProfile?.status_line
+  );
+}
+
 function saveTodayEvent(store, conversationId, payload) {
   const conversation = store.conversations[conversationId];
   if (!conversation) {
@@ -381,9 +451,47 @@ function saveTodayEvent(store, conversationId, payload) {
   return event;
 }
 
+function normalizeTodayEventRecord(event) {
+  if (!event || typeof event !== "object") {
+    return null;
+  }
+
+  const plan = event.plan ? normalizeSavedPlan(event.plan) : null;
+  const startLocation = normalizeStoredLocation(event.startLocation || plan?.points?.[0], "起点");
+  const stops = normalizeSavedStops(event.stops);
+
+  return {
+    ...cloneJson(event),
+    startLocation,
+    stops,
+    plan,
+    routeSegments: normalizeSavedRouteSegments(event.routeSegments),
+    nearbyShops: normalizeSavedNearbyShops(event.nearbyShops),
+    meta: event.meta && typeof event.meta === "object"
+      ? {
+          ...cloneJson(event.meta),
+          currentStopName: sanitizeLocationName(
+            event.meta.currentStopName,
+            stops[stops.length - 1]?.name || startLocation?.name || "当前位置"
+          )
+        }
+      : {}
+  };
+}
+
 function getTodayEvent(store, conversationId) {
   const todayKey = getTodayEventKey();
-  return store.dailyEvents?.[conversationId]?.[todayKey] || null;
+  return normalizeTodayEventRecord(store.dailyEvents?.[conversationId]?.[todayKey] || null);
+}
+
+function clearTodayEvent(store, conversationId) {
+  const todayKey = getTodayEventKey();
+  if (store.dailyEvents?.[conversationId]) {
+    delete store.dailyEvents[conversationId][todayKey];
+    if (!Object.keys(store.dailyEvents[conversationId]).length) {
+      delete store.dailyEvents[conversationId];
+    }
+  }
 }
 
 function sendJson(response, statusCode, payload) {
@@ -402,6 +510,61 @@ function sendText(response, statusCode, text) {
     ...API_CORS_HEADERS
   });
   response.end(text);
+}
+
+async function fetchWeatherSnapshot(location) {
+  const fallbackCity = typeof location === "string" && location.trim() ? location.trim() : "默认城市";
+  const fallback = {
+    cityName: fallbackCity,
+    weather: "18°C 多云"
+  };
+
+  if (!WEATHER_API_KEY) {
+    return fallback;
+  }
+
+  const citySearchParams = new URLSearchParams({
+    location: fallbackCity,
+    key: WEATHER_API_KEY
+  });
+
+  const cityResponse = await fetch(`https://${WEATHER_API_HOST}/geo/v2/city/lookup?${citySearchParams.toString()}`);
+  if (!cityResponse.ok) {
+    return fallback;
+  }
+
+  const cityPayload = await cityResponse.json();
+  const city = Array.isArray(cityPayload?.location) ? cityPayload.location[0] : null;
+  if (cityPayload?.code !== "200" || !city?.id) {
+    return fallback;
+  }
+
+  const weatherSearchParams = new URLSearchParams({
+    location: city.id,
+    key: WEATHER_API_KEY
+  });
+
+  const weatherResponse = await fetch(`https://${WEATHER_API_HOST}/v7/weather/now?${weatherSearchParams.toString()}`);
+  if (!weatherResponse.ok) {
+    return {
+      cityName: city.name || fallbackCity,
+      weather: fallback.weather
+    };
+  }
+
+  const weatherPayload = await weatherResponse.json();
+  const now = weatherPayload?.now;
+  if (weatherPayload?.code !== "200" || !now) {
+    return {
+      cityName: city.name || fallbackCity,
+      weather: fallback.weather
+    };
+  }
+
+  return {
+    cityName: city.name || fallbackCity,
+    weather: `${now.temp}°C ${now.text}`
+  };
 }
 
 function listConversationSummaries(store) {
@@ -535,14 +698,6 @@ function buildSystemPrompt(conversation) {
     "",
     "【用户收藏喜好相关数据 / JSON】",
     context.preferences || "{}",
-    "",
-    "English planning rules:",
-    `Current simulated time: ${runtime.currentTime.toISOString()}`,
-    `Day must end by: ${runtime.dayEndTime.toISOString()}`,
-    `Minimum stop count: ${runtime.minStops}`,
-    `Maximum stop count: ${runtime.maxStops}`,
-    "Always search from the current stop, choose one next stop, assign dwell time, and plan one segment.",
-    "Finish by 20:00 local time. If another stop would exceed the time window, stop and return the final JSON."
   ].join("\n");
 }
 
@@ -863,18 +1018,19 @@ function createEmptyConversation(store, options = {}) {
   const now = new Date().toISOString();
   const id = `conv_${randomUUID().slice(0, 8)}`;
   const profile = createFriendProfile(options.friendId);
-  const resolvedLabel = typeof options.label === "string" && options.label.trim()
+  const resolvedDisplayName = resolveSeedDisplayName(options);
+  const resolvedLabel = resolvedDisplayName || (typeof options.label === "string" && options.label.trim()
     ? options.label.trim()
-    : profile.label;
-  const resolvedName = typeof options.name === "string" && options.name.trim()
+    : profile.label);
+  const resolvedName = resolvedDisplayName || (typeof options.name === "string" && options.name.trim()
     ? options.name.trim()
-    : resolvedLabel;
+    : resolvedLabel);
   const resolvedAvatar = typeof options.avatar === "string" && options.avatar.trim()
     ? options.avatar.trim().slice(0, 1).toUpperCase()
-    : profile.avatar;
-  const resolvedStatusText = typeof options.statusText === "string" && options.statusText.trim()
+    : (resolvedName.slice(0, 1).toUpperCase() || profile.avatar);
+  const resolvedStatusText = resolveSeedStatusText(options) || (typeof options.statusText === "string" && options.statusText.trim()
     ? options.statusText.trim()
-    : profile.statusText;
+    : profile.statusText);
   const conversation = {
     id,
     friendId: profile.friendId,
@@ -882,6 +1038,14 @@ function createEmptyConversation(store, options = {}) {
     avatar: resolvedAvatar,
     label: resolvedLabel,
     statusText: resolvedStatusText,
+    avatarName: firstNonEmptyString(
+      options.avatarName,
+      options.avatar_name,
+      options.avatarProfile?.display_name,
+      options.persona?.basic_identity?.avatar_name
+    ),
+    persona: options.persona ? cloneJson(options.persona) : null,
+    avatarProfile: options.avatarProfile ? cloneJson(options.avatarProfile) : null,
     updatedAt: now,
     messages: []
   };
@@ -1244,7 +1408,7 @@ function normalizeRoutePoint(point, index) {
 
   return {
     id: point.id || `point_${index + 1}`,
-    name: point.name || `Point ${index + 1}`,
+    name: sanitizeLocationName(point.name, index === 0 ? "当前位置" : `Point ${index + 1}`),
     tag: point.tag || "",
     stayMinutes: Number(point.stayMinutes || 0),
     location,
@@ -1490,6 +1654,7 @@ function buildExploreRuntime(conversation, input) {
   return {
     conversation,
     prompt: typeof input.prompt === "string" ? input.prompt.trim() : "",
+    developerMode: Boolean(input.developerMode),
     mode,
     startLocation,
     currentLocation,
@@ -1538,6 +1703,7 @@ function buildExploreRuntimeFromEvent(conversation, event, input = {}) {
     || parseExploreTime(event?.planningStartTime)
     || runtime.startedAt;
   runtime.searchedKeywords = runtime.stops.map((item) => item.searchKeyword).filter(Boolean);
+  runtime.developerMode = Boolean(input.developerMode || event?.meta?.developerMode);
 
   return runtime;
 }
@@ -1995,6 +2161,57 @@ function buildExploreTimeline(runtime) {
   }));
 }
 
+function normalizeStatusToken(value) {
+  if (typeof value !== "string") return "";
+  return value.trim().toLowerCase();
+}
+
+function pickVirtualStatus(stop, mode, finished) {
+  if (finished) {
+    return {
+      key: "completed",
+      label: VIRTUAL_STATUS_OPTIONS.completed
+    };
+  }
+
+  const type = normalizeStatusToken(stop?.type);
+  const keyword = normalizeStatusToken(stop?.searchKeyword);
+  const combined = `${type} ${keyword}`;
+
+  if (combined.includes("咖啡")) return { key: "cafe", label: VIRTUAL_STATUS_OPTIONS.cafe };
+  if (combined.includes("书店")) return { key: "bookstore", label: VIRTUAL_STATUS_OPTIONS.bookstore };
+  if (combined.includes("甜品")) return { key: "dessert", label: VIRTUAL_STATUS_OPTIONS.dessert };
+  if (combined.includes("餐") || combined.includes("小吃") || combined.includes("美食")) {
+    return { key: "food", label: VIRTUAL_STATUS_OPTIONS.food };
+  }
+  if (combined.includes("展") || combined.includes("美术馆") || combined.includes("博物馆")) {
+    return { key: "exhibition", label: VIRTUAL_STATUS_OPTIONS.exhibition };
+  }
+  if (combined.includes("公园")) return { key: "park", label: VIRTUAL_STATUS_OPTIONS.park };
+  if (combined.includes("江") || combined.includes("河") || combined.includes("湖") || combined.includes("滨")) {
+    return { key: "riverside", label: VIRTUAL_STATUS_OPTIONS.riverside };
+  }
+  if (combined.includes("商场") || combined.includes("市集") || combined.includes("店")) {
+    return { key: "shopping", label: VIRTUAL_STATUS_OPTIONS.shopping };
+  }
+  if (combined.includes("球") || combined.includes("健身") || combined.includes("运动")) {
+    return { key: "fitness", label: VIRTUAL_STATUS_OPTIONS.fitness };
+  }
+  if (combined.includes("夜") || combined.includes("酒吧") || combined.includes("live")) {
+    return { key: "nightlife", label: VIRTUAL_STATUS_OPTIONS.nightlife };
+  }
+
+  const modeKey = `route_${normalizeStatusToken(mode || "walking")}`;
+  if (VIRTUAL_STATUS_OPTIONS[modeKey]) {
+    return { key: modeKey, label: VIRTUAL_STATUS_OPTIONS[modeKey] };
+  }
+
+  return {
+    key: "generic_stop",
+    label: VIRTUAL_STATUS_OPTIONS.generic_stop
+  };
+}
+
 function buildIdleExplorePlan(runtime) {
   return {
     provider: "idle",
@@ -2052,6 +2269,8 @@ function buildExplorePlan(runtime) {
 
 function buildExploreEvent(runtime, finalPayload) {
   const plan = buildExplorePlan(runtime);
+  const latestStop = getLatestExploreStop(runtime);
+  const currentStatus = pickVirtualStatus(latestStop, runtime.mode, Boolean(runtime.endedBy));
   const nearbyShops = runtime.stops.map((stop) => ({
     id: stop.id,
     name: stop.name,
@@ -2081,6 +2300,9 @@ function buildExploreEvent(runtime, finalPayload) {
     plan,
     nearbyShops,
     meta: {
+      developerMode: Boolean(runtime.developerMode),
+      currentStatusKey: currentStatus.key,
+      currentStatusLabel: currentStatus.label,
       planningStartTime: runtime.startedAt.toISOString(),
       dayEndTime: runtime.dayEndTime.toISOString(),
       completionReason: finalPayload.completion_reason || runtime.completionReason || runtime.endedBy || "",
@@ -2166,6 +2388,7 @@ function buildExploreStepPayload(conversation, runtime, previousStopCount) {
   const latestStop = getLatestExploreStop(runtime);
   const advanced = runtime.stops.length > previousStopCount && latestStop;
   const finished = Boolean(runtime.endedBy);
+  const currentStatus = pickVirtualStatus(latestStop || runtime.currentLocation, runtime.mode, finished);
 
   if (advanced) {
     const remainingMinutes = getExploreRemainingMinutes(runtime);
@@ -2176,7 +2399,9 @@ function buildExploreStepPayload(conversation, runtime, previousStopCount) {
       completion_reason: finished ? (runtime.completionReason || runtime.endedBy || "completed") : "step_completed",
       phase: finished ? "completed" : "in_progress",
       nextActionAt,
-      currentStopName: latestStop.name,
+      currentStopName: sanitizeLocationName(latestStop.name, "当前位置"),
+      currentStatusKey: currentStatus.key,
+      currentStatusLabel: currentStatus.label,
       note: remainingMinutes > 0
         ? `Virtual persona will stay until ${nextActionAt}. ${remainingMinutes} minutes remain before the day end window.`
         : "Virtual persona has reached the stop and the exploration window is nearly exhausted."
@@ -2191,7 +2416,9 @@ function buildExploreStepPayload(conversation, runtime, previousStopCount) {
     completion_reason: runtime.completionReason || runtime.endedBy || "no_feasible_route",
     phase: "completed",
     nextActionAt: "",
-    currentStopName: runtime.currentLocation?.name || "",
+    currentStopName: sanitizeLocationName(runtime.currentLocation?.name, "当前位置"),
+    currentStatusKey: currentStatus.key,
+    currentStatusLabel: currentStatus.label,
     note: finished ? `Ended by ${runtime.endedBy || "no_feasible_route"}.` : ""
   };
 }
@@ -2378,7 +2605,9 @@ async function createExploreStepResult(store, conversationId, input) {
     ...(eventPayload.meta || {}),
     phase: stepPayload.phase,
     nextActionAt: stepPayload.nextActionAt,
-    currentStopName: stepPayload.currentStopName,
+    currentStopName: sanitizeLocationName(stepPayload.currentStopName, "当前位置"),
+    currentStatusKey: stepPayload.currentStatusKey || eventPayload.meta?.currentStatusKey || "",
+    currentStatusLabel: stepPayload.currentStatusLabel || eventPayload.meta?.currentStatusLabel || "",
     stopCount: runtime.stops.length
   };
 
@@ -2703,6 +2932,13 @@ const server = http.createServer(async (request, response) => {
       return;
     }
 
+    if (request.method === "GET" && pathname === "/api/weather") {
+      const location = requestUrl.searchParams.get("location") || "";
+      const payload = await fetchWeatherSnapshot(location);
+      sendJson(response, 200, payload);
+      return;
+    }
+
     const nearbySearchMatch = pathname.match(/^\/api\/conversations\/([^/]+)\/nearby-search-plan$/);
     if (request.method === "GET" && nearbySearchMatch) {
       const store = readStore();
@@ -2760,6 +2996,13 @@ const server = http.createServer(async (request, response) => {
         sendJson(response, 201, { event });
         return;
       }
+
+      if (request.method === "DELETE") {
+        clearTodayEvent(store, conversationId);
+        writeStore(store);
+        sendJson(response, 200, { ok: true });
+        return;
+      }
     }
 
     const exploreMatch = pathname.match(/^\/api\/conversations\/([^/]+)\/explore$/);
@@ -2792,12 +3035,18 @@ const server = http.createServer(async (request, response) => {
       const name = typeof body.name === "string" ? body.name.trim() : "";
       const avatar = typeof body.avatar === "string" ? body.avatar.trim() : "";
       const statusText = typeof body.statusText === "string" ? body.statusText.trim() : "";
+      const avatarName = typeof body.avatarName === "string" ? body.avatarName.trim() : "";
+      const persona = body.persona && typeof body.persona === "object" ? body.persona : null;
+      const avatarProfile = body.avatarProfile && typeof body.avatarProfile === "object" ? body.avatarProfile : null;
       const conversation = createEmptyConversation(store, {
         friendId,
         label,
         name,
         avatar,
-        statusText
+        statusText,
+        avatarName,
+        persona,
+        avatarProfile
       });
       writeStore(store);
       sendJson(response, 201, buildConversationPayload(store, conversation.id));

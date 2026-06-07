@@ -16,20 +16,30 @@ export default function HistoryPage() {
           <div className="main-header">
             <p className="eyebrow">CYBERME MEMORY</p>
             <h1 className="page-title">历史日志</h1>
-            <p className="page-subtitle">查看 CyberMe 过去的城市探索记录和晚间日志。</p>
+            <p className="page-subtitle">按天查看探索记录，点进单条日志看地图、地点和路线。</p>
           </div>
-          {logs.map((log) => (
-            <section className="dashboard-card history-card" key={log.journal_id}>
-              <div className="card-heading">
-                <h2>{log.date}</h2>
-                <span className="tag-pill">{log.mood}</span>
-              </div>
-              <p className="soft-note">{log.route_summary}</p>
-              <p>{log.content}</p>
-              <button className="secondary-button full" type="button" onClick={() => alert("功能等待开发，尽情期待")}>查看</button>
-            </section>
-          ))}
-          <Link className="primary-button full" href="/today">返回个人中心</Link>
+
+          <div className="history-list">
+            {logs.map((log) => (
+              <Link className="dashboard-card history-list-card" key={log.journal_id} href={`/history/${encodeURIComponent(log.date)}`}>
+                <div className="card-heading">
+                  <h2>{log.date}</h2>
+                  <span className="tag-pill">{log.mood}</span>
+                </div>
+                <p className="soft-note">{log.route_summary}</p>
+                <p className="history-list-copy">{log.content}</p>
+                <div className="history-list-footer">
+                  <span>{log.city || "城市探索"}</span>
+                  <span>{log.route_points.length} 个地点</span>
+                  <strong>查看详情</strong>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          <Link className="primary-button full" href="/today">
+            返回主界面
+          </Link>
         </div>
       </section>
     </main>

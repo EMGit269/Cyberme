@@ -3,14 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent } from "react";
-import {
-  createConversation,
-  deleteConversation,
-  getBootstrap,
-  getConversation,
-  renameConversation,
-  sendMessage
-} from "@/lib/api";
+import { createConversation, getBootstrap, getConversation, sendMessage } from "@/lib/api";
 import { buildConversationSeed, clearActiveConversationId, getActiveConversationId, setActiveConversationId } from "@/lib/session";
 import type { CyberAvatar, PersonaSnapshot } from "@/lib/cyberme";
 import type { ConversationDetail, ConversationSummary, Message } from "@/lib/types";
@@ -19,8 +12,6 @@ type ChatState = {
   conversations: ConversationSummary[];
   activeConversation: ConversationDetail | null;
   quickPrompts: string[];
-  runtimeConfigured: boolean;
-  runtimeModel: string;
 };
 
 type ChatTimelineItem =
@@ -30,9 +21,7 @@ type ChatTimelineItem =
 const initialState: ChatState = {
   conversations: [],
   activeConversation: null,
-  quickPrompts: [],
-  runtimeConfigured: false,
-  runtimeModel: ""
+  quickPrompts: []
 };
 
 const TIMESTAMP_INTERVAL_MS = 15 * 60 * 1000;
@@ -63,14 +52,6 @@ export function ChatPageClient() {
   }, [state.activeConversation?.messages]);
 
   const activeConversationId = state.activeConversation?.id || "";
-  const currentSeed = buildConversationSeed();
-  const activeMatchesPersona = Boolean(
-    persona &&
-    avatarProfile &&
-    state.activeConversation &&
-    state.activeConversation.friendId === currentSeed?.friendId
-  );
-
   const timelineItems = useMemo(
     () => buildChatTimeline(state.activeConversation?.messages || []),
     [state.activeConversation?.messages]
@@ -79,18 +60,41 @@ export function ChatPageClient() {
   async function bootstrapChat(seed: ReturnType<typeof buildConversationSeed>) {
     try {
       const payload = await getBootstrap();
-      const existingActiveId = getActiveConversationId();
-      let nextConversation = payload.conversation || null;
-      let nextConversations = payload.conversations || [];
+      const quickPrompts = payload.quickPrompts || [];
+      const allConversations = payload.conversations || [];
+      const storedActiveId = getActiveConversationId();
 
-      if (existingActiveId) {
+      if (!seed) {
+        setState({
+          conversations: allConversations,
+          activeConversation: payload.conversation || null,
+          quickPrompts
+        });
+        return;
+      }
+
+      let nextConversation: ConversationDetail | null = null;
+      const matchedSummary = allConversations.find((item) => item.friendId === seed.friendId) || null;
+
+      if (storedActiveId) {
         try {
-          const activePayload = await getConversation(existingActiveId);
-          nextConversation = activePayload.conversation;
+          const activePayload = await getConversation(storedActiveId);
+          if (activePayload.conversation.friendId === seed.friendId) {
+            nextConversation = activePayload.conversation;
+          } else {
+            clearActiveConversationId();
+          }
         } catch {
           clearActiveConversationId();
         }
-      } else if (!nextConversations.length && seed) {
+      }
+
+      if (!nextConversation && matchedSummary) {
+        const payloadByFriend = await getConversation(matchedSummary.id);
+        nextConversation = payloadByFriend.conversation;
+      }
+
+      if (!nextConversation) {
         const created = await createConversation({
           friendId: seed.friendId,
           label: seed.label,
@@ -99,27 +103,20 @@ export function ChatPageClient() {
           statusText: seed.statusText
         });
         nextConversation = created.conversation;
-        nextConversations = [created.summary];
-        setActiveConversationId(created.conversation.id);
       }
 
+      setActiveConversationId(nextConversation.id);
       setState({
-        conversations: nextConversations,
+        conversations: upsertSummary(allConversations, toSummary(nextConversation)),
         activeConversation: nextConversation,
-        quickPrompts: payload.quickPrompts || [],
-        runtimeConfigured: Boolean(payload.runtime?.configured),
-        runtimeModel: payload.runtime?.model || ""
+        quickPrompts
       });
-
-      if (nextConversation?.id) {
-        setActiveConversationId(nextConversation.id);
-      }
     } catch (loadError) {
       setError(toErrorMessage(loadError));
     }
   }
 
-  async function selectConversation(conversationId: string) {
+  async function refreshConversation(conversationId: string) {
     setError("");
     try {
       const payload = await getConversation(conversationId);
@@ -131,65 +128,6 @@ export function ChatPageClient() {
       setActiveConversationId(conversationId);
     } catch (selectionError) {
       setError(toErrorMessage(selectionError));
-    }
-  }
-
-  async function handleCreateConversation() {
-    setError("");
-    try {
-      const friendId = window.prompt("输入 8 位好友 ID，留空则随机生成", "")?.trim() || "";
-      const payload = await createConversation({ friendId });
-      setState((current) => ({
-        ...current,
-        conversations: upsertSummary(current.conversations, payload.summary),
-        activeConversation: payload.conversation
-      }));
-      setActiveConversationId(payload.conversation.id);
-    } catch (creationError) {
-      setError(toErrorMessage(creationError));
-    }
-  }
-
-  async function handleRenameConversation(conversation: ConversationSummary) {
-    const nextLabel = window.prompt("输入新的会话名称", conversation.label || conversation.name)?.trim();
-    if (!nextLabel) return;
-
-    setError("");
-    try {
-      const payload = await renameConversation(conversation.id, nextLabel);
-      setState((current) => ({
-        ...current,
-        conversations: upsertSummary(current.conversations, payload.summary),
-        activeConversation: current.activeConversation?.id === conversation.id ? payload.conversation : current.activeConversation
-      }));
-    } catch (renameError) {
-      setError(toErrorMessage(renameError));
-    }
-  }
-
-  async function handleDeleteConversation(conversation: ConversationSummary) {
-    const label = conversation.label || conversation.name;
-    const confirmed = window.confirm(`删除会话“${label}”？`);
-    if (!confirmed) return;
-
-    setError("");
-    try {
-      const payload = await deleteConversation(conversation.id);
-      const nextConversation = payload.conversation || null;
-
-      setState((current) => ({
-        ...current,
-        conversations: payload.conversations || current.conversations.filter((item) => item.id !== conversation.id),
-        activeConversation: nextConversation
-      }));
-
-      if (nextConversation?.id) {
-        setActiveConversationId(nextConversation.id);
-      } else {
-        clearActiveConversationId();
-      }
-    } catch (deleteError) {
-      setError(toErrorMessage(deleteError));
     }
   }
 
@@ -207,10 +145,7 @@ export function ChatPageClient() {
         ...current,
         activeConversation: {
           ...current.activeConversation,
-          messages: [
-            ...current.activeConversation.messages,
-            { role: "user", text, createdAt: new Date().toISOString() }
-          ]
+          messages: [...current.activeConversation.messages, { role: "user", text, createdAt: new Date().toISOString() }]
         }
       };
     });
@@ -225,7 +160,7 @@ export function ChatPageClient() {
     } catch (sendError) {
       setComposerValue(text);
       setError(toErrorMessage(sendError));
-      await selectConversation(activeConversationId);
+      await refreshConversation(activeConversationId);
     }
   }
 
@@ -239,74 +174,14 @@ export function ChatPageClient() {
         </header>
 
         <section className="console-shell">
-          <aside className="console-sidebar">
-            <div className="console-sidebar-head">
-              <p className="console-kicker">CYBERME / CONVERSATIONS</p>
-              <h1>赛博分身对话</h1>
-              <button className="console-action" type="button" onClick={handleCreateConversation}>
-                新建会话
-              </button>
-            </div>
-
-            <div className="console-runtime">
-              <span className={state.runtimeConfigured ? "status-dot is-online" : "status-dot"} />
-              <span>{state.runtimeConfigured ? `模型已连接 ${state.runtimeModel}` : "后端尚未配置模型 Key"}</span>
-            </div>
-
-            <div className="console-list">
-              {state.conversations.length ? (
-                state.conversations.map((conversation) => (
-                  <button
-                    key={conversation.id}
-                    className={conversation.id === activeConversationId ? "console-item is-active" : "console-item"}
-                    type="button"
-                    onClick={() => selectConversation(conversation.id)}
-                  >
-                    <span className="console-avatar">{conversation.avatar}</span>
-                    <span className="console-item-copy">
-                      <strong>{conversation.label || conversation.name}</strong>
-                      <span>{conversation.lastMessage || conversation.statusText || `ID ${conversation.friendId}`}</span>
-                    </span>
-                    <span className="console-item-tools">
-                      <span
-                        className="console-tool"
-                        role="button"
-                        tabIndex={0}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          void handleRenameConversation(conversation);
-                        }}
-                      >
-                        改名
-                      </span>
-                      <span
-                        className="console-tool is-danger"
-                        role="button"
-                        tabIndex={0}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          void handleDeleteConversation(conversation);
-                        }}
-                      >
-                        删除
-                      </span>
-                    </span>
-                  </button>
-                ))
-              ) : (
-                <div className="console-empty">还没有会话。先创建一个好友分身。</div>
-              )}
-            </div>
-          </aside>
-
-          <section className="console-main">
-            {activeMatchesPersona && persona && avatarProfile ? (
+          <section className="console-main" style={{ width: "100%" }}>
+            {persona && avatarProfile ? (
               <section className="persona-banner">
                 <div className="persona-banner-visual">
                   <Image alt={avatarProfile.archetype_name} src={avatarProfile.avatar_image} width={120} height={120} />
                 </div>
                 <div className="persona-banner-copy">
-                  <p className="console-kicker">LINKED PERSONA</p>
+                  <p className="console-kicker">当前对话角色</p>
                   <h2>{avatarProfile.display_name}</h2>
                   <p>{avatarProfile.status_line}</p>
                   <div className="persona-tag-row">
@@ -320,9 +195,9 @@ export function ChatPageClient() {
 
             <header className="console-header">
               <div>
-                <p className="console-kicker">ACTIVE CHAT</p>
-                <h2>{state.activeConversation?.label || "请选择一个会话"}</h2>
-                <p>{state.activeConversation?.statusText || "完成问卷后可自动绑定你的 CyberMe 分身。"}</p>
+                <p className="console-kicker">常驻会话</p>
+                <h2>{state.activeConversation?.label || avatarProfile?.display_name || "CyberMe"}</h2>
+                <p>{state.activeConversation?.statusText || "这里会一直保留你和当前虚拟角色的对话。"}</p>
               </div>
               <Link
                 className={activeConversationId ? "console-link" : "console-link is-disabled"}
@@ -355,7 +230,7 @@ export function ChatPageClient() {
                     )
                   )
                 ) : (
-                  <div className="console-empty large">会话已创建，发一条消息开始对话。</div>
+                  <div className="console-empty large">会话已建立，发一条消息开始对话。</div>
                 )}
               </section>
             </div>
@@ -372,12 +247,16 @@ export function ChatPageClient() {
               <form className="composer-shell" onSubmit={handleSubmit}>
                 <textarea
                   className="composer-textarea"
-                  placeholder="输入消息，和你的 CyberMe 开始对话"
+                  placeholder="输入消息，开始对话"
                   rows={3}
                   value={composerValue}
                   onChange={(event) => setComposerValue(event.target.value)}
                 />
-                <button className="console-action strong" disabled={pending || !activeConversationId || !composerValue.trim()} type="submit">
+                <button
+                  className="console-action strong"
+                  disabled={pending || !activeConversationId || !composerValue.trim()}
+                  type="submit"
+                >
                   发送
                 </button>
               </form>
@@ -387,6 +266,19 @@ export function ChatPageClient() {
       </section>
     </main>
   );
+}
+
+function toSummary(conversation: ConversationDetail): ConversationSummary {
+  return {
+    id: conversation.id,
+    name: conversation.name,
+    avatar: conversation.avatar,
+    label: conversation.label,
+    friendId: conversation.friendId,
+    statusText: conversation.statusText,
+    updatedAt: conversation.updatedAt,
+    lastMessage: conversation.messages.at(-1)?.text || ""
+  };
 }
 
 function upsertSummary(items: ConversationSummary[], summary: ConversationSummary) {

@@ -21,9 +21,11 @@ import {
   saveToLocalStorage
 } from "@/lib/cyberme";
 import { CyberBackdrop } from "@/components/CyberBackdrop";
+import { syncCurrentProfileToActiveAccount } from "@/lib/auth";
 
 const defaultBasicInfo: BasicInfo = {
   nickname: "",
+  avatar_name: "",
   gender: "prefer_not_to_say",
   age_range: "prefer_not_to_say",
   occupation: "prefer_not_to_say",
@@ -35,14 +37,15 @@ const defaultBasicInfo: BasicInfo = {
 
 export default function PersonaQuestionnairePage() {
   const router = useRouter();
-  const [step, setStep] = useState<"basic" | "questions">("basic");
+  const [step, setStep] = useState<"basic" | "questions" | "naming">("basic");
   const [basicInfo, setBasicInfo] = useState<BasicInfo>(defaultBasicInfo);
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
 
-  const progress = step === "basic" ? 0 : ((currentQuestion + 1) / questions.length) * 100;
+  const progress = step === "basic" ? 0 : step === "naming" ? 100 : ((currentQuestion + 1) / questions.length) * 100;
   const question = questions[currentQuestion];
-  const canGoNext = isAnswered(question, answers[question.id]);
+  const canGoNext = step === "questions" ? isAnswered(question, answers[question.id]) : true;
+  const canFinishNaming = (basicInfo.avatar_name || "").trim().length > 0;
 
   const storedAnswers = useMemo(() => buildStoredAnswers(answers), [answers]);
 
@@ -62,12 +65,16 @@ export default function PersonaQuestionnairePage() {
   }
 
   function goNext() {
-    if (!canGoNext) return;
+    if (step !== "questions" || !canGoNext) return;
     if (currentQuestion < questions.length - 1) {
       setCurrentQuestion((index) => index + 1);
       return;
     }
+    setStep("naming");
+  }
 
+  function finishQuestionnaire() {
+    if (!canFinishNaming) return;
     const userId = generateUserId();
     const questionnaireAnswers = {
       user_id: userId,
@@ -79,6 +86,7 @@ export default function PersonaQuestionnairePage() {
 
     saveToLocalStorage(STORAGE_KEYS.questionnaireAnswers, questionnaireAnswers);
     saveToLocalStorage(STORAGE_KEYS.personaSnapshot, personaSnapshot);
+    syncCurrentProfileToActiveAccount();
     router.push("/avatar-result");
   }
 
@@ -91,7 +99,9 @@ export default function PersonaQuestionnairePage() {
             <p className="eyebrow">CYBERME SETUP</p>
             <h1 className="page-title">定制你的 CyberMe</h1>
           </div>
-          <span className="progress-label">{step === "basic" ? "基础信息" : `${currentQuestion + 1} / ${questions.length}`}</span>
+          <span className="progress-label">
+            {step === "basic" ? "基础信息" : step === "naming" ? "最后一步" : `${currentQuestion + 1} / ${questions.length}`}
+          </span>
         </div>
         <p className="page-subtitle">回答这些问题，让你的赛博分身学会你的性格、兴趣和城市偏好。</p>
         <div className="progress-track">
@@ -104,7 +114,7 @@ export default function PersonaQuestionnairePage() {
             setBasicInfo={updateBasicInfo}
             onStart={() => setStep("questions")}
           />
-        ) : (
+        ) : step === "questions" ? (
           <div className="question-card">
             <p className="question-index">QUESTION {currentQuestion + 1}</p>
             <h2>{question.question}</h2>
@@ -136,7 +146,32 @@ export default function PersonaQuestionnairePage() {
                 上一题
               </button>
               <button className="primary-button compact" type="button" disabled={!canGoNext} onClick={goNext}>
-                {currentQuestion === questions.length - 1 ? "生成我的赛博分身" : "下一题"}
+                {currentQuestion === questions.length - 1 ? "下一步" : "下一题"}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="question-card">
+            <p className="question-index">FINAL STEP</p>
+            <h2>给你的 CyberMe 取一个名字吧</h2>
+            <p className="muted">这个名字会作为当前用户下虚拟人物的名字，用在聊天、今日页和地图探索里。</p>
+
+            <label className="field-label">
+              CyberMe 名字
+              <input
+                className="text-input"
+                placeholder="例如：阿澈、Nova、Mimo"
+                value={basicInfo.avatar_name || ""}
+                onChange={(event) => updateBasicInfo("avatar_name", event.target.value)}
+              />
+            </label>
+
+            <div className="action-row">
+              <button className="secondary-button" type="button" onClick={() => setStep("questions")}>
+                返回题目
+              </button>
+              <button className="primary-button compact" type="button" disabled={!canFinishNaming} onClick={finishQuestionnaire}>
+                生成我的 CyberMe
               </button>
             </div>
           </div>
