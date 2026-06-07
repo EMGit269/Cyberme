@@ -1159,6 +1159,12 @@ button {
   font-weight: 700;
 }
 
+.map-summary-badge.is-soft {
+  border-color: rgba(31, 41, 51, 0.08);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--text-soft);
+}
+
 .map-summary-copy {
   color: var(--text-soft);
   font-size: 14px;
@@ -1180,6 +1186,32 @@ button {
 .map-summary-section {
   display: grid;
   gap: 10px;
+}
+
+.map-summary-theme-card {
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(254, 228, 92, 0.26);
+}
+
+.map-summary-theme-card strong,
+.map-summary-theme-card p {
+  margin: 0;
+}
+
+.map-summary-theme-card strong {
+  color: var(--text-strong);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.map-summary-theme-card p {
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.7;
 }
 
 .map-summary-section-label {
@@ -1750,6 +1782,27 @@ button {
   min-height: 40px;
   border-radius: 12px;
   font-size: 13px;
+}
+
+.friend-conversation-preview {
+  display: grid;
+  gap: 4px;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.friend-conversation-preview strong,
+.friend-conversation-preview span {
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.friend-conversation-preview p {
+  margin: 0;
+  color: var(--text-main);
+  line-height: 1.6;
 }
 
 .friend-chat-frame {
@@ -3177,6 +3230,13 @@ button {
   padding: 16px;
 }
 
+.console-sidebar-head {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+}
+
 .persona-banner {
   display: grid;
   grid-template-columns: 120px minmax(0, 1fr);
@@ -3266,6 +3326,12 @@ button {
   background: var(--bg-soft);
   color: var(--text-main);
   text-align: left;
+  overflow: hidden;
+}
+
+button.console-item {
+  width: 100%;
+  cursor: pointer;
 }
 
 .console-item.is-active,
@@ -3291,8 +3357,9 @@ button {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
+  overflow: hidden;
 }
 
 .console-item-copy span,
@@ -3315,15 +3382,25 @@ button {
   white-space: nowrap;
 }
 
+.console-item-copy p {
+  margin: 0;
+}
+
 .console-item-summary {
   display: -webkit-box;
+  max-width: 100%;
+  margin-top: 2px;
+  padding-bottom: 4px;
   overflow: hidden;
-  text-overflow: ellipsis;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   white-space: normal;
-  word-break: break-word;
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.45;
+  max-height: calc(13px * 1.45 * 2);
+  overflow-wrap: anywhere;
 }
 
 .console-item-tools {
@@ -3783,10 +3860,13 @@ button {
 }
 
 .message-stack {
+  flex: 1 1 auto;
+  min-height: 100%;
   padding: 14px;
 }
 
 .message-scroll-region {
+  display: flex;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -3873,7 +3953,9 @@ button {
 
 .composer-shell {
   display: grid;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) 140px;
+  align-items: end;
+  gap: 12px;
   flex: 0 0 auto;
 }
 
@@ -3887,6 +3969,10 @@ button {
   background: var(--bg-main);
   color: var(--text-main);
   resize: none;
+}
+
+.composer-shell .console-action {
+  min-height: 84px;
 }
 
 .console-empty,

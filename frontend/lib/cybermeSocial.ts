@@ -39,6 +39,10 @@ export type FriendDropRecord = {
 };
 
 export type AddedFriendWithDetails = MockCyberFriend & FriendListRecord;
+export type FriendConversationPreview = {
+  lastMessage: string;
+  lastMessageAt: string;
+};
 
 export type PublicCyberMeProfile = {
   id: string;
@@ -218,6 +222,19 @@ export function addFriend(friendId: string, addedBy: FriendListRecord["addedBy"]
   return record;
 }
 
+export function removeFriend(friendId: string) {
+  if (typeof window === "undefined") return;
+
+  const nextList = getFriendList().filter((item) => item.friendId !== friendId);
+  saveFriendList(nextList);
+
+  const chats = getFriendChats();
+  if (chats[friendId]) {
+    const { [friendId]: _removed, ...rest } = chats;
+    window.localStorage.setItem(FRIEND_CHATS_KEY, JSON.stringify(rest));
+  }
+}
+
 export function getAddedFriendsWithDetails(): AddedFriendWithDetails[] {
   return getFriendList()
     .map((record) => {
@@ -225,6 +242,17 @@ export function getAddedFriendsWithDetails(): AddedFriendWithDetails[] {
       return friend ? { ...friend, ...record } : null;
     })
     .filter((item): item is AddedFriendWithDetails => Boolean(item));
+}
+
+export function getFriendConversationPreview(friendId: string): FriendConversationPreview | null {
+  const messages = getFriendChatHistory(friendId);
+  const lastMessage = messages.at(-1);
+  if (!lastMessage) return null;
+
+  return {
+    lastMessage: lastMessage.text,
+    lastMessageAt: lastMessage.createdAt
+  };
 }
 
 export function getRecommendedStrangers(limit = 3) {
@@ -300,6 +328,22 @@ export function saveFriendChatHistory(friendId: string, messages: FriendChatMess
   if (typeof window === "undefined") return;
   const chats = getFriendChats();
   window.localStorage.setItem(FRIEND_CHATS_KEY, JSON.stringify({ ...chats, [friendId]: messages }));
+  syncFriendLastMessage(friendId, messages.at(-1)?.createdAt);
+}
+
+function syncFriendLastMessage(friendId: string, lastMessageAt?: string) {
+  if (typeof window === "undefined" || !lastMessageAt) return;
+
+  const nextList = getFriendList().map((item) =>
+    item.friendId === friendId
+      ? {
+          ...item,
+          lastMessageAt
+        }
+      : item
+  );
+
+  saveFriendList(nextList);
 }
 
 export function generateMockFriendReply(friend: MockCyberFriend, userMessage: string, chatHistory: FriendChatMessage[]) {

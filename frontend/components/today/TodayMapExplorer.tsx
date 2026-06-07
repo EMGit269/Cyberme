@@ -33,6 +33,10 @@ import type {
 type Props = {
   avatar: CyberAvatar;
   city: string;
+  statusMood: string;
+  statusTheme: string;
+  statusKeywords: string[];
+  statusSummary: string;
   fallbackCurrentPlace: string;
   fallbackNextPlace: string;
   fallbackWaypoints: Array<{ name: string; type: string }>;
@@ -138,6 +142,29 @@ function pickPlaceName(...candidates: Array<string | null | undefined>) {
   return "";
 }
 
+function shouldStartWaypointReview(result: ExploreResult) {
+  const phaseCompleted = result.event?.meta?.phase === "completed";
+  const hasExplicitEnd = Boolean(result.event?.meta?.endedAt || result.event?.meta?.endedBy);
+  const hasUpcomingAction = Boolean(result.nextActionAt || result.event?.meta?.nextActionAt);
+
+  return Boolean(result.isComplete) && (phaseCompleted || hasExplicitEnd) && !result.canContinue && !hasUpcomingAction;
+}
+
+function normalizeStatusSummary(summary: string, status: string) {
+  const trimmed = summary.trim();
+  if (!trimmed) {
+    return status === "已收工"
+      ? "天色刚好，脚步也刚好。今天这条线走到这里，城市替你留住了最后一段余温。"
+      : "路线已经接上，接下来只要顺着今天的节奏继续往前走。";
+  }
+
+  if (trimmed === "No more feasible next stop could be planned within today's time window.") {
+    return "今天的路线在这里轻轻收尾。剩下的天光和风声，就当作这座城市替你保留的尾韵。";
+  }
+
+  return trimmed;
+}
+
 let amapLoaderPromise: Promise<any> | null = null;
 
 function buildVisibleExplorePrompt(
@@ -170,6 +197,10 @@ function buildExploreRequestPrompt(visiblePrompt: string, avatar: CyberAvatar) {
 export function TodayMapExplorer({
   avatar,
   city,
+  statusMood,
+  statusTheme,
+  statusKeywords,
+  statusSummary,
   fallbackCurrentPlace,
   fallbackNextPlace,
   fallbackWaypoints,
@@ -347,6 +378,7 @@ export function TodayMapExplorer({
     (userLocation
       ? `当前位置已同步，接下来可以直接开始探索。`
       : `定位后即可开始探索。`);
+  const statusCardSummary = normalizeStatusSummary(state.event?.summary || state.event?.note || statusSummary, virtualStatus);
 
   useEffect(() => {
     let cancelled = false;
@@ -420,7 +452,7 @@ export function TodayMapExplorer({
               label: {
                 direction: "right",
                 offset: new AMap.Pixel(18, -6),
-                content: `<div class="amap-marker-label">?${index + 1}? ? ${escapeHtml(point.name)}</div>`
+                content: `<div class="amap-marker-label">第${index + 1}站 · ${escapeHtml(point.name)}</div>`
               }
             })
           );
@@ -670,7 +702,7 @@ export function TodayMapExplorer({
             : (result.summary || "当前没有可继续的落脚点。")
         );
 
-        if (result.isComplete) {
+        if (shouldStartWaypointReview(result)) {
           router.push("/journal/today?start=waypoint");
           break;
         }
@@ -903,19 +935,19 @@ export function TodayMapExplorer({
   return (
     <section className="dashboard-card map-explorer-card">
       <div className="card-heading">
-        <h2>城市地图</h2>
+        <h2>{"城市地图"}</h2>
       </div>
 
       <div className="map-agent-panel">
         <label className="field-label" htmlFor="today-map-prompt">
-          探索偏好
+          {"探索偏好"}
         </label>
         <textarea
           id="today-map-prompt"
           className="text-input textarea"
           value={prompt}
           onChange={(event) => setPrompt(event.target.value)}
-          placeholder="输入你想去的区域、节奏和偏好的店铺类型。"
+          placeholder={"输入你想去的区域、节奏和偏好的店铺类型。"}
         />
         <label className="field-label" style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
           <input
@@ -923,7 +955,7 @@ export function TodayMapExplorer({
             checked={developerMode}
             onChange={(event) => setDeveloperMode(event.target.checked)}
           />
-          <span>开发者模式：固定从 08:00 开始，并在到达下一时间点后自动续跑</span>
+          <span>{"开发者模式：固定从 08:00 开始，并在到达下一时间点后自动续跑"}</span>
         </label>
         {error ? <p className="console-error">{error}</p> : null}
         <div className="map-agent-actions">
@@ -931,13 +963,13 @@ export function TodayMapExplorer({
             {busy ? "生成中..." : "开始地图探索"}
           </button>
           <button className="secondary-button" type="button" onClick={() => void handleResetTodayExplore()} disabled={busy || !state.conversationId}>
-            重置今日探索
+            {"重置今日探索"}
           </button>
           <Link
             className={state.conversationId ? "secondary-button" : "secondary-button is-disabled"}
             href={state.conversationId ? `/map?conversationId=${encodeURIComponent(state.conversationId)}` : "/map"}
           >
-            查看完整地图
+            {"查看完整地图"}
           </Link>
         </div>
       </div>
@@ -956,31 +988,51 @@ export function TodayMapExplorer({
         <div className="map-overlay-copy">
           <strong>{routeMeta}</strong>
           <p>{virtualStatus}</p>
-          {mapError ? <span>地图暂时无法加载，当前先展示路线摘要。</span> : null}
+          {mapError ? <span>{"地图暂时无法加载，当前先展示路线摘要。"}</span> : null}
         </div>
       </div>
 
       <div className="map-summary-card">
         <div className="map-summary-head">
           <div>
-            <p className="map-summary-kicker">当前概况</p>
+            <p className="map-summary-kicker">{"当前概况"}</p>
             <h3>{virtualStatus}</h3>
           </div>
           <div className="map-summary-badges">
             <span className="map-summary-badge">{routeMeta}</span>
+            <span className="map-summary-badge is-soft">{statusMood}</span>
           </div>
         </div>
 
-        <p className="map-summary-copy">{summary}</p>
+        <div className="map-summary-section">
+          <span className="map-summary-section-label">{"今日主题"}</span>
+          <div className="map-summary-theme-card">
+            <strong>{statusTheme}</strong>
+            <p>{statusCardSummary}</p>
+          </div>
+        </div>
+
+        {statusKeywords.length ? (
+          <div className="map-summary-section">
+            <span className="map-summary-section-label">{"今日关键词"}</span>
+            <div className="waypoint-list compact">
+              {statusKeywords.map((keyword) => (
+                <span className="tag-pill" key={keyword}>
+                  {keyword}
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         <div className="map-summary-grid">
           <InfoItem label={`${avatar.display_name || "虚拟人物"}地点`} value={virtualCurrentPlace} />
-          <InfoItem label="用户位置" value={userCurrentPlace} />
+          <InfoItem label={"用户位置"} value={userCurrentPlace} />
         </div>
 
         {waypointNames.length ? (
           <div className="map-summary-section">
-            <span className="map-summary-section-label">沿途节点</span>
+            <span className="map-summary-section-label">{"沿途节点"}</span>
             <div className="waypoint-list compact">
               {waypointNames.map((name) => (
                 <span className="tag-pill" key={name}>
@@ -991,8 +1043,10 @@ export function TodayMapExplorer({
           </div>
         ) : null}
 
+        <p className="map-summary-copy">{statusCardSummary}</p>
+
         {mapError ? (
-          <p className="map-summary-alert">地图暂时无法加载，当前先展示路线概况与地点摘要。</p>
+          <p className="map-summary-alert">{"地图暂时无法加载，当前先展示路线概况与地点摘要。"}</p>
         ) : null}
       </div>
     </section>

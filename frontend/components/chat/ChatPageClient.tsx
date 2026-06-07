@@ -4,6 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition, type FormEvent } from "react";
 import { createConversation, getBootstrap, getConversation, sendMessage } from "@/lib/api";
+import {
+  generateMockFriendReply,
+  getAddedFriendsWithDetails,
+  getFriendChatHistory,
+  saveFriendChatHistory,
+  type AddedFriendWithDetails,
+  type FriendChatMessage
+} from "@/lib/cybermeSocial";
 import { buildConversationSeed, clearActiveConversationId, getActiveConversationId, setActiveConversationId } from "@/lib/session";
 import type { CyberAvatar, PersonaSnapshot } from "@/lib/cyberme";
 import type { ConversationDetail, ConversationSummary, Message } from "@/lib/types";
@@ -17,6 +25,10 @@ type ChatState = {
 type ChatTimelineItem =
   | { type: "timestamp"; key: string; label: string }
   | { type: "message"; key: string; message: Message };
+
+type FriendTimelineItem =
+  | { type: "timestamp"; key: string; label: string }
+  | { type: "message"; key: string; message: FriendChatMessage };
 
 const initialState: ChatState = {
   conversations: [],
@@ -33,16 +45,33 @@ export function ChatPageClient() {
   const [pending, startTransition] = useTransition();
   const [persona, setPersona] = useState<PersonaSnapshot | null>(null);
   const [avatarProfile, setAvatarProfile] = useState<CyberAvatar | null>(null);
+  const [friendCards, setFriendCards] = useState<AddedFriendWithDetails[]>([]);
+  const [selectedFriendId, setSelectedFriendId] = useState<string | null>(null);
+  const [selectedFriendMessages, setSelectedFriendMessages] = useState<FriendChatMessage[]>([]);
   const messageScrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const seed = buildConversationSeed();
     setPersona(seed?.persona || null);
     setAvatarProfile(seed?.avatarProfile || null);
+    setFriendCards(getAddedFriendsWithDetails());
 
     startTransition(() => {
       void bootstrapChat(seed);
     });
+  }, []);
+
+  useEffect(() => {
+    function syncFriendCards() {
+      setFriendCards(getAddedFriendsWithDetails());
+    }
+
+    window.addEventListener("focus", syncFriendCards);
+    window.addEventListener("storage", syncFriendCards);
+    return () => {
+      window.removeEventListener("focus", syncFriendCards);
+      window.removeEventListener("storage", syncFriendCards);
+    };
   }, []);
 
   useEffect(() => {
@@ -52,9 +81,14 @@ export function ChatPageClient() {
   }, [state.activeConversation?.messages]);
 
   const activeConversationId = state.activeConversation?.id || "";
+  const selectedFriend = friendCards.find((friend) => friend.id === selectedFriendId) || null;
   const timelineItems = useMemo(
     () => buildChatTimeline(state.activeConversation?.messages || []),
     [state.activeConversation?.messages]
+  );
+  const friendTimelineItems = useMemo(
+    () => buildFriendTimeline(selectedFriendMessages),
+    [selectedFriendMessages]
   );
 
   async function bootstrapChat(seed: ReturnType<typeof buildConversationSeed>) {
@@ -133,11 +167,34 @@ export function ChatPageClient() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!activeConversationId || !composerValue.trim()) return;
+    if (!composerValue.trim()) return;
 
     const text = composerValue.trim();
     setComposerValue("");
     setError("");
+
+    if (selectedFriend) {
+      const userMessage: FriendChatMessage = {
+        id: `msg_${Date.now()}_user`,
+        role: "user",
+        text,
+        createdAt: new Date().toISOString()
+      };
+      const replyMessage: FriendChatMessage = {
+        id: `msg_${Date.now()}_friend`,
+        role: "friend",
+        text: generateMockFriendReply(selectedFriend, text, selectedFriendMessages),
+        createdAt: new Date().toISOString()
+      };
+
+      const nextMessages = [...selectedFriendMessages, userMessage, replyMessage];
+      setSelectedFriendMessages(nextMessages);
+      saveFriendChatHistory(selectedFriend.id, nextMessages);
+      setFriendCards(getAddedFriendsWithDetails());
+      return;
+    }
+
+    if (!activeConversationId) return;
 
     setState((current) => {
       if (!current.activeConversation) return current;
@@ -164,6 +221,20 @@ export function ChatPageClient() {
     }
   }
 
+  function handleSelectFriend(friendId: string) {
+    setSelectedFriendId(friendId);
+    setSelectedFriendMessages(getFriendChatHistory(friendId));
+    setError("");
+  }
+
+  function handleSelectCyberMe() {
+    setSelectedFriendId(null);
+    setSelectedFriendMessages([]);
+    setError("");
+  }
+
+  const sidebarConversationCount = friendCards.length + 1;
+
   return (
     <main className="console-screen">
       <section className="console-page-shell">
@@ -172,16 +243,15 @@ export function ChatPageClient() {
             返回主界面
           </Link>
         </header>
-
         <section className="console-shell">
-          <section className="console-main" style={{ width: "100%" }}>
+          <aside className="console-sidebar">
             {persona && avatarProfile ? (
               <section className="persona-banner">
                 <div className="persona-banner-visual">
                   <Image alt={avatarProfile.archetype_name} src={avatarProfile.avatar_image} width={120} height={120} />
                 </div>
                 <div className="persona-banner-copy">
-                  <p className="console-kicker">当前对话角色</p>
+                  <p className="console-kicker">虚拟人格</p>
                   <h2>{avatarProfile.display_name}</h2>
                   <p>{avatarProfile.status_line}</p>
                   <div className="persona-tag-row">
@@ -195,24 +265,64 @@ export function ChatPageClient() {
 
             <header className="console-header">
               <div>
-                <p className="console-kicker">常驻会话</p>
-                <h2>{state.activeConversation?.label || avatarProfile?.display_name || "CyberMe"}</h2>
-                <p>{state.activeConversation?.statusText || "这里会一直保留你和当前虚拟角色的对话。"}</p>
+                <p className="console-kicker">当前会话</p>
+                <h2>{selectedFriend?.displayName || state.activeConversation?.label || avatarProfile?.display_name || "CyberMe"}</h2>
+                <p>
+                  {selectedFriend
+                    ? `${selectedFriend.city} · ${selectedFriend.archetype} · ${selectedFriend.mood}`
+                    : state.activeConversation?.statusText || "继续对话，整理今天的探索感受。"}
+                </p>
               </div>
-              <Link
-                className={activeConversationId ? "console-link" : "console-link is-disabled"}
-                href={activeConversationId ? `/map?conversationId=${encodeURIComponent(activeConversationId)}` : "/map"}
-              >
-                打开地图规划
-              </Link>
             </header>
 
+            <section className="console-sidebar-head">
+              <div className="card-heading">
+                <h2>好友对话</h2>
+                <span className="tag-pill">{sidebarConversationCount} 个</span>
+              </div>
+              {sidebarConversationCount ? (
+                <div className="console-list">
+                  <button
+                    className={selectedFriendId === null ? "console-item is-active" : "console-item"}
+                    type="button"
+                    onClick={handleSelectCyberMe}
+                  >
+                    <span className="console-avatar">M</span>
+                    <div className="console-item-copy">
+                      <strong>{state.activeConversation?.label || avatarProfile?.display_name || "CyberMe"}</strong>
+                      <span>虚拟人格对话</span>
+                    </div>
+                  </button>
+                  {friendCards.map((friend) => {
+                    return (
+                      <button
+                        className={friend.id === selectedFriendId ? "console-item is-active" : "console-item"}
+                        key={friend.id}
+                        type="button"
+                        onClick={() => handleSelectFriend(friend.id)}
+                      >
+                        <span className="console-avatar">{friend.displayName.slice(0, 1)}</span>
+                        <div className="console-item-copy">
+                          <strong>{friend.displayName}</strong>
+                          <span>{friend.archetype}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="console-empty">还没有添加好友。去好友页添加后，这里会直接显示对话卡片。</div>
+              )}
+            </section>
+          </aside>
+
+          <section className="console-main">
             {error ? <section className="console-error">{error}</section> : null}
 
             <div className="message-scroll-region" ref={messageScrollRef}>
               <section className="message-stack">
-                {timelineItems.length ? (
-                  timelineItems.map((item) =>
+                {(selectedFriend ? friendTimelineItems : timelineItems).length ? (
+                  (selectedFriend ? friendTimelineItems : timelineItems).map((item) =>
                     item.type === "timestamp" ? (
                       <div className="message-time-divider" key={item.key}>
                         <span>{item.label}</span>
@@ -223,38 +333,36 @@ export function ChatPageClient() {
                         className={item.message.role === "user" ? "message-card is-user" : "message-card"}
                       >
                         <div className="message-meta">
-                          <span>{item.message.role === "user" ? "你" : state.activeConversation?.label || "CyberMe"}</span>
+                          <span>
+                            {item.message.role === "user"
+                              ? "我"
+                              : selectedFriend?.displayName || state.activeConversation?.label || "CyberMe"}
+                          </span>
                         </div>
-                        <p>{item.message.text}</p>
+                        <p>{"text" in item.message ? item.message.text : item.message.text}</p>
                       </article>
                     )
                   )
                 ) : (
-                  <div className="console-empty large">会话已建立，发一条消息开始对话。</div>
+                  <div className="console-empty large">
+                    {selectedFriend ? "还没有和这位好友展开更多对话，发一条消息试试。" : "还没有消息，发出第一句话开始今天的对话。"}
+                  </div>
                 )}
               </section>
             </div>
 
             <div className="chat-bottom-rail">
-              <div className="quick-prompt-bar">
-                {state.quickPrompts.map((prompt) => (
-                  <button key={prompt} type="button" onClick={() => setComposerValue(prompt)}>
-                    {prompt}
-                  </button>
-                ))}
-              </div>
-
               <form className="composer-shell" onSubmit={handleSubmit}>
                 <textarea
                   className="composer-textarea"
-                  placeholder="输入消息，开始对话"
+                  placeholder={selectedFriend ? `和 ${selectedFriend.displayName} 说点什么...` : "输入你想说的话..."}
                   rows={3}
                   value={composerValue}
                   onChange={(event) => setComposerValue(event.target.value)}
                 />
                 <button
                   className="console-action strong"
-                  disabled={pending || !activeConversationId || !composerValue.trim()}
+                  disabled={(selectedFriend ? false : pending || !activeConversationId) || !composerValue.trim()}
                   type="submit"
                 >
                   发送
@@ -296,6 +404,31 @@ function buildChatTimeline(messages: Message[]) {
       items.push({
         type: "timestamp",
         key: `timestamp-${currentMs}-${index}`,
+        label: formatTimelineTimestamp(currentMs)
+      });
+      lastTimestampMs = currentMs;
+    }
+
+    items.push({
+      type: "message",
+      key: `${message.createdAt}-${index}`,
+      message
+    });
+  });
+
+  return items;
+}
+
+function buildFriendTimeline(messages: FriendChatMessage[]) {
+  const items: FriendTimelineItem[] = [];
+  let lastTimestampMs: number | null = null;
+
+  messages.forEach((message, index) => {
+    const currentMs = Date.parse(message.createdAt);
+    if (Number.isFinite(currentMs) && (lastTimestampMs === null || currentMs - lastTimestampMs >= TIMESTAMP_INTERVAL_MS)) {
+      items.push({
+        type: "timestamp",
+        key: `friend-timestamp-${currentMs}-${index}`,
         label: formatTimelineTimestamp(currentMs)
       });
       lastTimestampMs = currentMs;

@@ -12,7 +12,7 @@ import {
 } from "@/lib/achievements";
 import type { EmotionRecord } from "@/lib/cybermeEmotion";
 import { loadTodayEmotionRecord } from "@/lib/cybermeEmotion";
-import { clearTodayEvent, getTodayEvent } from "@/lib/api";
+import { getTodayEvent } from "@/lib/api";
 import type { DailyStory, JournalEntry } from "@/lib/cybermeApi";
 import {
   generateDailyStory,
@@ -132,7 +132,6 @@ export default function TodayJournalPage() {
               }))
             };
 
-            await clearTodayEvent(conversationId);
           }
         } catch {
           // Fall back to generated journal content.

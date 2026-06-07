@@ -113,13 +113,16 @@ export function buildDailyJournalState(params: {
         order: index + 1
       }));
 
-  const waypoints = waypointSource.map((point) => {
-    const moodTag = getMoodTag(point.type, point.order);
+  const waypoints = waypointSource
+    .filter((point) => isReviewableWaypoint(point.name))
+    .map((point, index) => {
+    const order = index + 1;
+    const moodTag = getMoodTag(point.type, order);
     return {
-      placeId: `${journal.date}_${point.order}_${slugify(point.name)}`,
+      placeId: `${journal.date}_${order}_${slugify(point.name)}`,
       name: point.name,
       type: point.type,
-      order: point.order,
+      order,
       longitude: point.longitude,
       latitude: point.latitude,
       moodTag,
@@ -144,6 +147,11 @@ export function buildDailyJournalState(params: {
     unlockedAchievements: existing?.unlockedAchievements ?? [],
     completedAt: existing?.completedAt ?? null
   });
+}
+
+function isReviewableWaypoint(name: string) {
+  const normalized = name.trim().replace(/\s+/g, "");
+  return !["我的当前位置", "当前位置", "当前定位", "起点"].includes(normalized);
 }
 
 export function markJournalPlaceCollected(journal: DailyJournalState, placeId: string) {

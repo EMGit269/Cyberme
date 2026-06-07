@@ -30,6 +30,43 @@
           "createdAt": "2026-06-07T02:49:32.542Z"
         }
       ]
+    },
+    "conv_9fecc89f": {
+      "id": "conv_9fecc89f",
+      "friendId": "95059454",
+      "name": "Momo",
+      "avatar": "M",
+      "label": "Momo",
+      "statusText": "像另一个你一样，在城市里慢慢生活。",
+      "avatarName": "",
+      "persona": null,
+      "avatarProfile": null,
+      "updatedAt": "2026-06-07T08:56:35.926Z",
+      "messages": []
+    },
+    "conv_8921fd34": {
+      "id": "conv_8921fd34",
+      "friendId": "95059454",
+      "name": "Momo",
+      "avatar": "M",
+      "label": "Momo",
+      "statusText": "像另一个你一样，在城市里慢慢生活。",
+      "avatarName": "",
+      "persona": null,
+      "avatarProfile": null,
+      "updatedAt": "2026-06-07T09:13:00.235Z",
+      "messages": [
+        {
+          "role": "user",
+          "text": "你好",
+          "createdAt": "2026-06-07T09:12:56.386Z"
+        },
+        {
+          "role": "agent",
+          "text": "嗨，Momo。今天的上海，风挺轻的。我在看一条“午后慢行”路线，从思南书局出发，中间在复兴公园咖啡馆停一停，再沿雁荡路走到外滩——如果你也想走走，或许可以一起。",
+          "createdAt": "2026-06-07T09:13:00.235Z"
+        }
+      ]
     }
   },
   "dailyEvents": {
@@ -18368,6 +18405,3638 @@
           "nextActionAt": "2026-06-06T00:45:00.000Z",
           "currentStopName": "UNiUNi(鐜簹鍑憻鐞冲箍鍦哄簵)",
           "stopCount": 1
+        }
+      }
+    },
+    "conv_d877d28b": {
+      "2026-06-07": {
+        "id": "event_b96f02e0",
+        "dateKey": "2026-06-07",
+        "savedAt": "2026-06-07T08:48:37.992Z",
+        "title": "Sora 88 step explore",
+        "note": "Ended by no_candidates.",
+        "prompt": "以下内容来自用户在应用开头填写的人格量表与画像结果，请作为隐性偏好使用，不要在对外文案中复述这些提示来源。人格摘要：展览漫步者会带着偏内向的能量，在城市里以慢节奏的节奏行动。TA 做决定时更接近感受直觉，适合有情绪线索的探索。。城市偏好：默认探索城市是城市。TA 更容易被cafe、bookstore、old_building、art_district、cultural_space吸引。。表达与节奏：CyberMe 会用温柔陪伴型的方式，以简洁中文和你对话。。\n\n用户当前探索指令：和Momo一起出门探索。从独立咖啡馆出发，下一站考虑去河边步道。偏好主题：在城市里收集低饱和度但真实的片段。帮我规划今天的城市探索。",
+        "mode": "walking",
+        "startLocation": {
+          "name": "我的当前位置",
+          "longitude": 118.79067300491405,
+          "latitude": 32.05945668693654,
+          "location": "118.79067300491405,32.05945668693654"
+        },
+        "stops": [
+          {
+            "id": "B0FFH625T0",
+            "name": "UNiUNi(环亚凯瑟琳广场店)",
+            "type": "餐饮服务;咖啡厅;咖啡厅",
+            "address": "凯瑟琳广场1层",
+            "location": {
+              "name": "UNiUNi(环亚凯瑟琳广场店)",
+              "longitude": 118.788866,
+              "latitude": 32.059602,
+              "location": "118.788866,32.059602"
+            },
+            "searchKeyword": "咖啡",
+            "selectionReason": "UNiUNi 是南京本土精品咖啡品牌，气质安静专注，很适合作为探索的起点的独立咖啡馆。距离当前位置仅171米，步行可达，正好和Momo先喝杯咖啡再出发。",
+            "dwellMinutes": 25,
+            "nextActionAt": "2026-06-07T00:30:00.000Z",
+            "arrivalTime": "2026-06-07T00:04:58.000Z",
+            "leaveTime": "2026-06-07T00:30:00.000Z",
+            "candidateSnapshot": [
+              {
+                "id": "B0FFH625T0",
+                "name": "UNiUNi(环亚凯瑟琳广场店)",
+                "address": "凯瑟琳广场1层",
+                "type": "餐饮服务;咖啡厅;咖啡厅",
+                "distance": 171,
+                "location": {
+                  "lng": 118.788866,
+                  "lat": 32.059602
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0LRRYJNTD",
+                "name": "nowwa挪瓦咖啡(美宜佳南京环亚凯瑟琳店)",
+                "address": "玄武门街道北京东路1号美宜佳便利店",
+                "type": "餐饮服务;咖啡厅;咖啡厅",
+                "distance": 263,
+                "location": {
+                  "lng": 118.788017,
+                  "lat": 32.060194
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0LR57AX6X",
+                "name": "瑞幸咖啡(环亚凯瑟琳广场店)",
+                "address": "北京东路1号环亚凯瑟琳广场F1层",
+                "type": "餐饮服务;咖啡厅;咖啡厅",
+                "distance": 263,
+                "location": {
+                  "lng": 118.787875,
+                  "lat": 32.059475
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0JDKZ61LE",
+                "name": "CHOCURE巧可",
+                "address": "北极西村步道(鼓楼地铁站4B口步行400米)",
+                "type": "餐饮服务;咖啡厅;咖啡厅",
+                "distance": 296,
+                "location": {
+                  "lng": 118.787631,
+                  "lat": 32.060115
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0FFG4AZ3Y",
+                "name": "星巴克(南京凯瑟琳广场店)",
+                "address": "北京东路1号环亚凯瑟琳广场1-2层G-01铺位",
+                "type": "餐饮服务;咖啡厅;星巴克咖啡",
+                "distance": 316,
+                "location": {
+                  "lng": 118.787325,
+                  "lat": 32.059575
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0H65YMUKV",
+                "name": "Tims咖啡(环亚凯瑟琳店)",
+                "address": "北京东路1号1层H-01",
+                "type": "餐饮服务;咖啡厅;咖啡厅",
+                "distance": 324,
+                "location": {
+                  "lng": 118.787353,
+                  "lat": 32.058681
+                },
+                "dwellMinutes": 30
+              }
+            ]
+          },
+          {
+            "id": "B0FFGVEVQL",
+            "name": "玄武湖景区-亲水景台",
+            "type": "风景名胜;风景名胜相关;旅游景点",
+            "address": "玄武湖公园内",
+            "location": {
+              "name": "玄武湖景区-亲水景台",
+              "longitude": 118.798164,
+              "latitude": 32.062728,
+              "location": "118.798164,32.062728"
+            },
+            "searchKeyword": "玄武湖",
+            "selectionReason": "亲水景台最符合你说的\"河边步道\"感觉，玄武湖边沿水慢走，低饱和度的湖光与树影，正是城市里真实的安静片段。从咖啡馆散步过去不到一公里，节奏刚好。",
+            "dwellMinutes": 30,
+            "nextActionAt": "2026-06-07T01:19:06.000Z",
+            "arrivalTime": "2026-06-07T00:49:06.000Z",
+            "leaveTime": "2026-06-07T01:19:06.000Z",
+            "candidateSnapshot": [
+              {
+                "id": "B0FFG1NT2K",
+                "name": "玄武湖景区-西南湖",
+                "address": "玄武巷1号玄武湖公园内",
+                "type": "风景名胜;风景名胜相关;旅游景点",
+                "distance": 864,
+                "location": {
+                  "lng": 118.789642,
+                  "lat": 32.06734
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0FFG8RXAV",
+                "name": "玄武湖景区-心廉心广场",
+                "address": "玄武湖景区",
+                "type": "风景名胜;公园广场;城市广场",
+                "distance": 735,
+                "location": {
+                  "lng": 118.794289,
+                  "lat": 32.064351
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0FFGVEVQL",
+                "name": "玄武湖景区-亲水景台",
+                "address": "玄武湖公园内",
+                "type": "风景名胜;风景名胜相关;旅游景点",
+                "distance": 943,
+                "location": {
+                  "lng": 118.798164,
+                  "lat": 32.062728
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0FFFU5ZJP",
+                "name": "玄武湖景区-水上游览",
+                "address": "鸡鸣寺路东100米",
+                "type": "风景名胜;风景名胜相关;旅游景点",
+                "distance": 838,
+                "location": {
+                  "lng": 118.796899,
+                  "lat": 32.062815
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B00190CYJT",
+                "name": "玄武湖公园-玄圃(装修中)",
+                "address": "玄武巷1号玄武湖公园内",
+                "type": "风景名胜;风景名胜相关;旅游景点",
+                "distance": 726,
+                "location": {
+                  "lng": 118.790865,
+                  "lat": 32.065909
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B001915ELB",
+                "name": "玄武湖景区-观瀑亭",
+                "address": "玄武巷1号玄武湖公园内",
+                "type": "风景名胜;风景名胜相关;旅游景点",
+                "distance": 777,
+                "location": {
+                  "lng": 118.789131,
+                  "lat": 32.066583
+                },
+                "dwellMinutes": 30
+              }
+            ]
+          }
+        ],
+        "routeSegments": [
+          {
+            "id": "segment_1",
+            "provider": "amap",
+            "providerLabel": "高德单段路线",
+            "mode": "walking",
+            "modeLabel": "步行",
+            "from": {
+              "name": "我的当前位置",
+              "longitude": 118.79067300491405,
+              "latitude": 32.05945668693654,
+              "location": "118.79067300491405,32.05945668693654"
+            },
+            "to": {
+              "name": "UNiUNi(环亚凯瑟琳广场店)",
+              "longitude": 118.788866,
+              "latitude": 32.059602,
+              "location": "118.788866,32.059602"
+            },
+            "distance": 373,
+            "duration": 298,
+            "steps": [
+              {
+                "instruction": "向西北步行111米向左前方行走",
+                "road": "",
+                "distance": 0,
+                "duration": 89
+              },
+              {
+                "instruction": "向西北步行38米左转",
+                "road": "",
+                "distance": 0,
+                "duration": 30
+              },
+              {
+                "instruction": "向西步行146米左转",
+                "road": "",
+                "distance": 0,
+                "duration": 117
+              },
+              {
+                "instruction": "向东南步行25米直行",
+                "road": "",
+                "distance": 0,
+                "duration": 20
+              },
+              {
+                "instruction": "向东南步行53米到达目的地",
+                "road": "",
+                "distance": 0,
+                "duration": 42
+              }
+            ],
+            "pathCoordinates": [
+              {
+                "longitude": 118.790538,
+                "latitude": 32.059379
+              },
+              {
+                "longitude": 118.79043,
+                "latitude": 32.059518
+              },
+              {
+                "longitude": 118.789766,
+                "latitude": 32.059805
+              },
+              {
+                "longitude": 118.789696,
+                "latitude": 32.059874
+              },
+              {
+                "longitude": 118.789635,
+                "latitude": 32.059974
+              },
+              {
+                "longitude": 118.789631,
+                "latitude": 32.059974
+              },
+              {
+                "longitude": 118.789462,
+                "latitude": 32.060109
+              },
+              {
+                "longitude": 118.789362,
+                "latitude": 32.060226
+              },
+              {
+                "longitude": 118.789358,
+                "latitude": 32.060226
+              },
+              {
+                "longitude": 118.789258,
+                "latitude": 32.0602
+              },
+              {
+                "longitude": 118.789067,
+                "latitude": 32.060126
+              },
+              {
+                "longitude": 118.789006,
+                "latitude": 32.060117
+              },
+              {
+                "longitude": 118.788785,
+                "latitude": 32.060204
+              },
+              {
+                "longitude": 118.788746,
+                "latitude": 32.060247
+              },
+              {
+                "longitude": 118.788689,
+                "latitude": 32.060373
+              },
+              {
+                "longitude": 118.788646,
+                "latitude": 32.060399
+              },
+              {
+                "longitude": 118.788598,
+                "latitude": 32.060404
+              },
+              {
+                "longitude": 118.788529,
+                "latitude": 32.060399
+              },
+              {
+                "longitude": 118.788477,
+                "latitude": 32.060373
+              },
+              {
+                "longitude": 118.788329,
+                "latitude": 32.060169
+              },
+              {
+                "longitude": 118.788307,
+                "latitude": 32.060152
+              },
+              {
+                "longitude": 118.788151,
+                "latitude": 32.060104
+              },
+              {
+                "longitude": 118.788147,
+                "latitude": 32.060095
+              },
+              {
+                "longitude": 118.78829,
+                "latitude": 32.059905
+              },
+              {
+                "longitude": 118.78829,
+                "latitude": 32.0599
+              },
+              {
+                "longitude": 118.788377,
+                "latitude": 32.059865
+              },
+              {
+                "longitude": 118.788455,
+                "latitude": 32.059792
+              },
+              {
+                "longitude": 118.788529,
+                "latitude": 32.059592
+              },
+              {
+                "longitude": 118.788568,
+                "latitude": 32.059505
+              }
+            ]
+          },
+          {
+            "id": "segment_2",
+            "provider": "amap",
+            "providerLabel": "高德单段路线",
+            "mode": "walking",
+            "modeLabel": "步行",
+            "from": {
+              "name": "UNiUNi(环亚凯瑟琳广场店)",
+              "longitude": 118.788866,
+              "latitude": 32.059602,
+              "location": "118.788866,32.059602"
+            },
+            "to": {
+              "name": "玄武湖景区-亲水景台",
+              "longitude": 118.798164,
+              "latitude": 32.062728,
+              "location": "118.798164,32.062728"
+            },
+            "distance": 1433,
+            "duration": 1146,
+            "steps": [
+              {
+                "instruction": "向东南步行29米向左前方行走",
+                "road": "",
+                "distance": 0,
+                "duration": 23
+              },
+              {
+                "instruction": "向东南步行12米向右前方行走",
+                "road": "",
+                "distance": 0,
+                "duration": 10
+              },
+              {
+                "instruction": "向东南步行43米向左前方行走",
+                "road": "",
+                "distance": 0,
+                "duration": 34
+              },
+              {
+                "instruction": "向东南步行22米右转",
+                "road": "",
+                "distance": 0,
+                "duration": 18
+              },
+              {
+                "instruction": "向南步行54米左转",
+                "road": "",
+                "distance": 0,
+                "duration": 43
+              },
+              {
+                "instruction": "向东步行509米左转",
+                "road": "",
+                "distance": 0,
+                "duration": 407
+              },
+              {
+                "instruction": "沿北京东路向北步行59米右转",
+                "road": "北京东路",
+                "distance": 0,
+                "duration": 47
+              },
+              {
+                "instruction": "向东步行53米左转",
+                "road": "",
+                "distance": 0,
+                "duration": 42
+              },
+              {
+                "instruction": "沿鸡鸣寺路向北步行438米右转",
+                "road": "鸡鸣寺路",
+                "distance": 0,
+                "duration": 350
+              },
+              {
+                "instruction": "向东步行86米左转",
+                "road": "",
+                "distance": 0,
+                "duration": 69
+              },
+              {
+                "instruction": "向西北步行34米右转",
+                "road": "",
+                "distance": 0,
+                "duration": 27
+              },
+              {
+                "instruction": "向东北步行22米右转",
+                "road": "",
+                "distance": 0,
+                "duration": 18
+              },
+              {
+                "instruction": "沿环湖路向东步行72米到达目的地",
+                "road": "环湖路",
+                "distance": 0,
+                "duration": 58
+              }
+            ],
+            "pathCoordinates": [
+              {
+                "longitude": 118.788568,
+                "latitude": 32.059501
+              },
+              {
+                "longitude": 118.788615,
+                "latitude": 32.059405
+              },
+              {
+                "longitude": 118.788628,
+                "latitude": 32.059379
+              },
+              {
+                "longitude": 118.788672,
+                "latitude": 32.059297
+              },
+              {
+                "longitude": 118.788711,
+                "latitude": 32.059271
+              },
+              {
+                "longitude": 118.788711,
+                "latitude": 32.059266
+              },
+              {
+                "longitude": 118.788828,
+                "latitude": 32.059223
+              },
+              {
+                "longitude": 118.788828,
+                "latitude": 32.059219
+              },
+              {
+                "longitude": 118.788932,
+                "latitude": 32.059158
+              },
+              {
+                "longitude": 118.788993,
+                "latitude": 32.059106
+              },
+              {
+                "longitude": 118.789023,
+                "latitude": 32.059045
+              },
+              {
+                "longitude": 118.789049,
+                "latitude": 32.058941
+              },
+              {
+                "longitude": 118.789032,
+                "latitude": 32.058906
+              },
+              {
+                "longitude": 118.789028,
+                "latitude": 32.058902
+              },
+              {
+                "longitude": 118.789184,
+                "latitude": 32.058759
+              },
+              {
+                "longitude": 118.789184,
+                "latitude": 32.058754
+              },
+              {
+                "longitude": 118.789154,
+                "latitude": 32.058728
+              },
+              {
+                "longitude": 118.789149,
+                "latitude": 32.058611
+              },
+              {
+                "longitude": 118.789128,
+                "latitude": 32.058403
+              },
+              {
+                "longitude": 118.789123,
+                "latitude": 32.058329
+              },
+              {
+                "longitude": 118.78911,
+                "latitude": 32.058273
+              },
+              {
+                "longitude": 118.789106,
+                "latitude": 32.058268
+              },
+              {
+                "longitude": 118.789392,
+                "latitude": 32.058251
+              },
+              {
+                "longitude": 118.790799,
+                "latitude": 32.058147
+              },
+              {
+                "longitude": 118.791137,
+                "latitude": 32.058116
+              },
+              {
+                "longitude": 118.791445,
+                "latitude": 32.058108
+              },
+              {
+                "longitude": 118.792687,
+                "latitude": 32.058064
+              },
+              {
+                "longitude": 118.793051,
+                "latitude": 32.058064
+              },
+              {
+                "longitude": 118.794258,
+                "latitude": 32.058034
+              },
+              {
+                "longitude": 118.794444,
+                "latitude": 32.057899
+              },
+              {
+                "longitude": 118.794444,
+                "latitude": 32.057895
+              },
+              {
+                "longitude": 118.794466,
+                "latitude": 32.058103
+              },
+              {
+                "longitude": 118.794484,
+                "latitude": 32.058268
+              },
+              {
+                "longitude": 118.794492,
+                "latitude": 32.058429
+              },
+              {
+                "longitude": 118.794674,
+                "latitude": 32.058451
+              },
+              {
+                "longitude": 118.794844,
+                "latitude": 32.058464
+              },
+              {
+                "longitude": 118.795048,
+                "latitude": 32.058533
+              },
+              {
+                "longitude": 118.795148,
+                "latitude": 32.058763
+              },
+              {
+                "longitude": 118.795312,
+                "latitude": 32.059032
+              },
+              {
+                "longitude": 118.795495,
+                "latitude": 32.059379
+              },
+              {
+                "longitude": 118.795729,
+                "latitude": 32.059909
+              },
+              {
+                "longitude": 118.795747,
+                "latitude": 32.059974
+              },
+              {
+                "longitude": 118.795829,
+                "latitude": 32.060169
+              },
+              {
+                "longitude": 118.796042,
+                "latitude": 32.060677
+              },
+              {
+                "longitude": 118.796102,
+                "latitude": 32.060777
+              },
+              {
+                "longitude": 118.796337,
+                "latitude": 32.061102
+              },
+              {
+                "longitude": 118.796428,
+                "latitude": 32.06125
+              },
+              {
+                "longitude": 118.796536,
+                "latitude": 32.061528
+              },
+              {
+                "longitude": 118.796584,
+                "latitude": 32.06171
+              },
+              {
+                "longitude": 118.79661,
+                "latitude": 32.061918
+              },
+              {
+                "longitude": 118.796593,
+                "latitude": 32.062222
+              },
+              {
+                "longitude": 118.796589,
+                "latitude": 32.062222
+              },
+              {
+                "longitude": 118.796788,
+                "latitude": 32.062235
+              },
+              {
+                "longitude": 118.797105,
+                "latitude": 32.062296
+              },
+              {
+                "longitude": 118.797483,
+                "latitude": 32.062418
+              },
+              {
+                "longitude": 118.797478,
+                "latitude": 32.062418
+              },
+              {
+                "longitude": 118.797431,
+                "latitude": 32.062522
+              },
+              {
+                "longitude": 118.797418,
+                "latitude": 32.06253
+              },
+              {
+                "longitude": 118.797396,
+                "latitude": 32.062539
+              },
+              {
+                "longitude": 118.797313,
+                "latitude": 32.062552
+              },
+              {
+                "longitude": 118.7973,
+                "latitude": 32.062561
+              },
+              {
+                "longitude": 118.797279,
+                "latitude": 32.062569
+              },
+              {
+                "longitude": 118.79724,
+                "latitude": 32.062613
+              },
+              {
+                "longitude": 118.797235,
+                "latitude": 32.062613
+              },
+              {
+                "longitude": 118.797357,
+                "latitude": 32.062665
+              },
+              {
+                "longitude": 118.797374,
+                "latitude": 32.062678
+              },
+              {
+                "longitude": 118.797383,
+                "latitude": 32.0627
+              },
+              {
+                "longitude": 118.797391,
+                "latitude": 32.062747
+              },
+              {
+                "longitude": 118.798142,
+                "latitude": 32.062639
+              }
+            ]
+          }
+        ],
+        "summary": "No more feasible next stop could be planned within today's time window.",
+        "timeline": [
+          {
+            "index": 1,
+            "name": "UNiUNi(环亚凯瑟琳广场店)",
+            "type": "餐饮服务;咖啡厅;咖啡厅",
+            "arrivalTime": "2026-06-07T00:04:58.000Z",
+            "leaveTime": "2026-06-07T00:30:00.000Z",
+            "dwellMinutes": 25,
+            "selectionReason": "UNiUNi 是南京本土精品咖啡品牌，气质安静专注，很适合作为探索的起点的独立咖啡馆。距离当前位置仅171米，步行可达，正好和Momo先喝杯咖啡再出发。"
+          },
+          {
+            "index": 2,
+            "name": "玄武湖景区-亲水景台",
+            "type": "风景名胜;风景名胜相关;旅游景点",
+            "arrivalTime": "2026-06-07T00:49:06.000Z",
+            "leaveTime": "2026-06-07T01:19:06.000Z",
+            "dwellMinutes": 30,
+            "selectionReason": "亲水景台最符合你说的\"河边步道\"感觉，玄武湖边沿水慢走，低饱和度的湖光与树影，正是城市里真实的安静片段。从咖啡馆散步过去不到一公里，节奏刚好。"
+          }
+        ],
+        "plan": {
+          "provider": "amap",
+          "providerLabel": "探索路线",
+          "mode": "walking",
+          "modeLabel": "步行",
+          "distance": 1806,
+          "duration": 1444,
+          "points": [
+            {
+              "id": "point_1",
+              "name": "我的当前位置",
+              "tag": "",
+              "stayMinutes": 0,
+              "location": "118.79067300491405,32.05945668693654",
+              "longitude": 118.79067300491405,
+              "latitude": 32.05945668693654
+            },
+            {
+              "id": "B0FFH625T0",
+              "name": "UNiUNi(环亚凯瑟琳广场店)",
+              "tag": "餐饮服务;咖啡厅;咖啡厅",
+              "stayMinutes": 25,
+              "location": "118.788866,32.059602",
+              "longitude": 118.788866,
+              "latitude": 32.059602
+            },
+            {
+              "id": "B0FFGVEVQL",
+              "name": "玄武湖景区-亲水景台",
+              "tag": "风景名胜;风景名胜相关;旅游景点",
+              "stayMinutes": 30,
+              "location": "118.798164,32.062728",
+              "longitude": 118.798164,
+              "latitude": 32.062728
+            }
+          ],
+          "steps": [
+            {
+              "instruction": "向西北步行111米向左前方行走",
+              "road": "",
+              "distance": 0,
+              "duration": 89
+            },
+            {
+              "instruction": "向西北步行38米左转",
+              "road": "",
+              "distance": 0,
+              "duration": 30
+            },
+            {
+              "instruction": "向西步行146米左转",
+              "road": "",
+              "distance": 0,
+              "duration": 117
+            },
+            {
+              "instruction": "向东南步行25米直行",
+              "road": "",
+              "distance": 0,
+              "duration": 20
+            },
+            {
+              "instruction": "向东南步行53米到达目的地",
+              "road": "",
+              "distance": 0,
+              "duration": 42
+            },
+            {
+              "instruction": "向东南步行29米向左前方行走",
+              "road": "",
+              "distance": 0,
+              "duration": 23
+            },
+            {
+              "instruction": "向东南步行12米向右前方行走",
+              "road": "",
+              "distance": 0,
+              "duration": 10
+            },
+            {
+              "instruction": "向东南步行43米向左前方行走",
+              "road": "",
+              "distance": 0,
+              "duration": 34
+            },
+            {
+              "instruction": "向东南步行22米右转",
+              "road": "",
+              "distance": 0,
+              "duration": 18
+            },
+            {
+              "instruction": "向南步行54米左转",
+              "road": "",
+              "distance": 0,
+              "duration": 43
+            },
+            {
+              "instruction": "向东步行509米左转",
+              "road": "",
+              "distance": 0,
+              "duration": 407
+            },
+            {
+              "instruction": "沿北京东路向北步行59米右转",
+              "road": "北京东路",
+              "distance": 0,
+              "duration": 47
+            },
+            {
+              "instruction": "向东步行53米左转",
+              "road": "",
+              "distance": 0,
+              "duration": 42
+            },
+            {
+              "instruction": "沿鸡鸣寺路向北步行438米右转",
+              "road": "鸡鸣寺路",
+              "distance": 0,
+              "duration": 350
+            },
+            {
+              "instruction": "向东步行86米左转",
+              "road": "",
+              "distance": 0,
+              "duration": 69
+            },
+            {
+              "instruction": "向西北步行34米右转",
+              "road": "",
+              "distance": 0,
+              "duration": 27
+            },
+            {
+              "instruction": "向东北步行22米右转",
+              "road": "",
+              "distance": 0,
+              "duration": 18
+            },
+            {
+              "instruction": "沿环湖路向东步行72米到达目的地",
+              "road": "环湖路",
+              "distance": 0,
+              "duration": 58
+            }
+          ],
+          "pathCoordinates": [
+            {
+              "longitude": 118.790538,
+              "latitude": 32.059379
+            },
+            {
+              "longitude": 118.79043,
+              "latitude": 32.059518
+            },
+            {
+              "longitude": 118.789766,
+              "latitude": 32.059805
+            },
+            {
+              "longitude": 118.789696,
+              "latitude": 32.059874
+            },
+            {
+              "longitude": 118.789635,
+              "latitude": 32.059974
+            },
+            {
+              "longitude": 118.789631,
+              "latitude": 32.059974
+            },
+            {
+              "longitude": 118.789462,
+              "latitude": 32.060109
+            },
+            {
+              "longitude": 118.789362,
+              "latitude": 32.060226
+            },
+            {
+              "longitude": 118.789358,
+              "latitude": 32.060226
+            },
+            {
+              "longitude": 118.789258,
+              "latitude": 32.0602
+            },
+            {
+              "longitude": 118.789067,
+              "latitude": 32.060126
+            },
+            {
+              "longitude": 118.789006,
+              "latitude": 32.060117
+            },
+            {
+              "longitude": 118.788785,
+              "latitude": 32.060204
+            },
+            {
+              "longitude": 118.788746,
+              "latitude": 32.060247
+            },
+            {
+              "longitude": 118.788689,
+              "latitude": 32.060373
+            },
+            {
+              "longitude": 118.788646,
+              "latitude": 32.060399
+            },
+            {
+              "longitude": 118.788598,
+              "latitude": 32.060404
+            },
+            {
+              "longitude": 118.788529,
+              "latitude": 32.060399
+            },
+            {
+              "longitude": 118.788477,
+              "latitude": 32.060373
+            },
+            {
+              "longitude": 118.788329,
+              "latitude": 32.060169
+            },
+            {
+              "longitude": 118.788307,
+              "latitude": 32.060152
+            },
+            {
+              "longitude": 118.788151,
+              "latitude": 32.060104
+            },
+            {
+              "longitude": 118.788147,
+              "latitude": 32.060095
+            },
+            {
+              "longitude": 118.78829,
+              "latitude": 32.059905
+            },
+            {
+              "longitude": 118.78829,
+              "latitude": 32.0599
+            },
+            {
+              "longitude": 118.788377,
+              "latitude": 32.059865
+            },
+            {
+              "longitude": 118.788455,
+              "latitude": 32.059792
+            },
+            {
+              "longitude": 118.788529,
+              "latitude": 32.059592
+            },
+            {
+              "longitude": 118.788568,
+              "latitude": 32.059505
+            },
+            {
+              "longitude": 118.788568,
+              "latitude": 32.059501
+            },
+            {
+              "longitude": 118.788615,
+              "latitude": 32.059405
+            },
+            {
+              "longitude": 118.788628,
+              "latitude": 32.059379
+            },
+            {
+              "longitude": 118.788672,
+              "latitude": 32.059297
+            },
+            {
+              "longitude": 118.788711,
+              "latitude": 32.059271
+            },
+            {
+              "longitude": 118.788711,
+              "latitude": 32.059266
+            },
+            {
+              "longitude": 118.788828,
+              "latitude": 32.059223
+            },
+            {
+              "longitude": 118.788828,
+              "latitude": 32.059219
+            },
+            {
+              "longitude": 118.788932,
+              "latitude": 32.059158
+            },
+            {
+              "longitude": 118.788993,
+              "latitude": 32.059106
+            },
+            {
+              "longitude": 118.789023,
+              "latitude": 32.059045
+            },
+            {
+              "longitude": 118.789049,
+              "latitude": 32.058941
+            },
+            {
+              "longitude": 118.789032,
+              "latitude": 32.058906
+            },
+            {
+              "longitude": 118.789028,
+              "latitude": 32.058902
+            },
+            {
+              "longitude": 118.789184,
+              "latitude": 32.058759
+            },
+            {
+              "longitude": 118.789184,
+              "latitude": 32.058754
+            },
+            {
+              "longitude": 118.789154,
+              "latitude": 32.058728
+            },
+            {
+              "longitude": 118.789149,
+              "latitude": 32.058611
+            },
+            {
+              "longitude": 118.789128,
+              "latitude": 32.058403
+            },
+            {
+              "longitude": 118.789123,
+              "latitude": 32.058329
+            },
+            {
+              "longitude": 118.78911,
+              "latitude": 32.058273
+            },
+            {
+              "longitude": 118.789106,
+              "latitude": 32.058268
+            },
+            {
+              "longitude": 118.789392,
+              "latitude": 32.058251
+            },
+            {
+              "longitude": 118.790799,
+              "latitude": 32.058147
+            },
+            {
+              "longitude": 118.791137,
+              "latitude": 32.058116
+            },
+            {
+              "longitude": 118.791445,
+              "latitude": 32.058108
+            },
+            {
+              "longitude": 118.792687,
+              "latitude": 32.058064
+            },
+            {
+              "longitude": 118.793051,
+              "latitude": 32.058064
+            },
+            {
+              "longitude": 118.794258,
+              "latitude": 32.058034
+            },
+            {
+              "longitude": 118.794444,
+              "latitude": 32.057899
+            },
+            {
+              "longitude": 118.794444,
+              "latitude": 32.057895
+            },
+            {
+              "longitude": 118.794466,
+              "latitude": 32.058103
+            },
+            {
+              "longitude": 118.794484,
+              "latitude": 32.058268
+            },
+            {
+              "longitude": 118.794492,
+              "latitude": 32.058429
+            },
+            {
+              "longitude": 118.794674,
+              "latitude": 32.058451
+            },
+            {
+              "longitude": 118.794844,
+              "latitude": 32.058464
+            },
+            {
+              "longitude": 118.795048,
+              "latitude": 32.058533
+            },
+            {
+              "longitude": 118.795148,
+              "latitude": 32.058763
+            },
+            {
+              "longitude": 118.795312,
+              "latitude": 32.059032
+            },
+            {
+              "longitude": 118.795495,
+              "latitude": 32.059379
+            },
+            {
+              "longitude": 118.795729,
+              "latitude": 32.059909
+            },
+            {
+              "longitude": 118.795747,
+              "latitude": 32.059974
+            },
+            {
+              "longitude": 118.795829,
+              "latitude": 32.060169
+            },
+            {
+              "longitude": 118.796042,
+              "latitude": 32.060677
+            },
+            {
+              "longitude": 118.796102,
+              "latitude": 32.060777
+            },
+            {
+              "longitude": 118.796337,
+              "latitude": 32.061102
+            },
+            {
+              "longitude": 118.796428,
+              "latitude": 32.06125
+            },
+            {
+              "longitude": 118.796536,
+              "latitude": 32.061528
+            },
+            {
+              "longitude": 118.796584,
+              "latitude": 32.06171
+            },
+            {
+              "longitude": 118.79661,
+              "latitude": 32.061918
+            },
+            {
+              "longitude": 118.796593,
+              "latitude": 32.062222
+            },
+            {
+              "longitude": 118.796589,
+              "latitude": 32.062222
+            },
+            {
+              "longitude": 118.796788,
+              "latitude": 32.062235
+            },
+            {
+              "longitude": 118.797105,
+              "latitude": 32.062296
+            },
+            {
+              "longitude": 118.797483,
+              "latitude": 32.062418
+            },
+            {
+              "longitude": 118.797478,
+              "latitude": 32.062418
+            },
+            {
+              "longitude": 118.797431,
+              "latitude": 32.062522
+            },
+            {
+              "longitude": 118.797418,
+              "latitude": 32.06253
+            },
+            {
+              "longitude": 118.797396,
+              "latitude": 32.062539
+            },
+            {
+              "longitude": 118.797313,
+              "latitude": 32.062552
+            },
+            {
+              "longitude": 118.7973,
+              "latitude": 32.062561
+            },
+            {
+              "longitude": 118.797279,
+              "latitude": 32.062569
+            },
+            {
+              "longitude": 118.79724,
+              "latitude": 32.062613
+            },
+            {
+              "longitude": 118.797235,
+              "latitude": 32.062613
+            },
+            {
+              "longitude": 118.797357,
+              "latitude": 32.062665
+            },
+            {
+              "longitude": 118.797374,
+              "latitude": 32.062678
+            },
+            {
+              "longitude": 118.797383,
+              "latitude": 32.0627
+            },
+            {
+              "longitude": 118.797391,
+              "latitude": 32.062747
+            },
+            {
+              "longitude": 118.798142,
+              "latitude": 32.062639
+            }
+          ]
+        },
+        "nearbyShops": [
+          {
+            "id": "B0FFH625T0",
+            "name": "UNiUNi(环亚凯瑟琳广场店)",
+            "address": "凯瑟琳广场1层",
+            "type": "餐饮服务;咖啡厅;咖啡厅",
+            "queryKeyword": "咖啡",
+            "distance": 0,
+            "location": {
+              "lng": 118.788866,
+              "lat": 32.059602
+            }
+          },
+          {
+            "id": "B0FFGVEVQL",
+            "name": "玄武湖景区-亲水景台",
+            "address": "玄武湖公园内",
+            "type": "风景名胜;风景名胜相关;旅游景点",
+            "queryKeyword": "玄武湖",
+            "distance": 0,
+            "location": {
+              "lng": 118.798164,
+              "lat": 32.062728
+            }
+          }
+        ],
+        "planningStartTime": "2026-06-07T00:00:00.000Z",
+        "dayEndTime": "2026-06-07T12:00:00.000Z",
+        "completionReason": "no_feasible_route",
+        "meta": {
+          "developerMode": true,
+          "currentStatusKey": "completed",
+          "currentStatusLabel": "已收工",
+          "planningStartTime": "2026-06-07T00:00:00.000Z",
+          "dayEndTime": "2026-06-07T12:00:00.000Z",
+          "completionReason": "no_feasible_route",
+          "feasibleStopCount": 2,
+          "endedBy": "no_candidates",
+          "endedAt": "2026-06-07T01:19:06.000Z",
+          "phase": "completed",
+          "nextActionAt": "",
+          "currentStopName": "玄武湖景区-亲水景台",
+          "stopCount": 2
+        }
+      }
+    },
+    "conv_8921fd34": {
+      "2026-06-07": {
+        "id": "event_218da2f5",
+        "dateKey": "2026-06-07",
+        "savedAt": "2026-06-07T09:59:42.571Z",
+        "title": "Momo step explore",
+        "note": "Ended by time_limit.",
+        "prompt": "以下内容来自用户在应用开头填写的人格量表与画像结果，请作为隐性偏好使用，不要在对外文案中复述这些提示来源。人格摘要：美食猎人会带着偏内向的能量，在城市里以规律且有变化的节奏行动。TA 做决定时更接近感受直觉，适合有情绪线索的探索。。城市偏好：默认探索城市是城市。TA 更容易被cafe、bookstore、old_building、art_district、cultural_space吸引。。表达与节奏：CyberMe 会用温柔陪伴型的方式，以简洁中文和你对话。。\n\n用户当前探索指令：和Momo一起出门探索。从我的当前位置出发，下一站考虑去今日探索已结束。偏好主题：Momo step explore。帮我规划今天的城市探索。",
+        "mode": "walking",
+        "startLocation": {
+          "name": "我的当前位置",
+          "longitude": 118.79067012275132,
+          "latitude": 32.05945941653546,
+          "location": "118.79067012275132,32.05945941653546"
+        },
+        "stops": [
+          {
+            "id": "B001911RQO",
+            "name": "卫群书店(西家大塘店)",
+            "type": "购物服务;专卖店;书店",
+            "address": "西家大塘西北5门旁",
+            "location": {
+              "name": "卫群书店(西家大塘店)",
+              "longitude": 118.792621,
+              "latitude": 32.06322,
+              "location": "118.792621,32.06322"
+            },
+            "searchKeyword": "bookstore",
+            "selectionReason": "UNiUNi是南京本土精品咖啡，距离仅170米，凌晨时分安静又温暖，适合内向美食猎人和Momo开启一段慢节奏的探索。咖啡香气和低调的氛围，正是情绪线索探索的好起点。",
+            "dwellMinutes": 30,
+            "nextActionAt": "2026-06-07T00:41:57.000Z",
+            "arrivalTime": "2026-06-07T00:11:57.000Z",
+            "leaveTime": "2026-06-07T00:41:57.000Z",
+            "candidateSnapshot": [
+              {
+                "id": "B001911RQO",
+                "name": "卫群书店(西家大塘店)",
+                "address": "西家大塘西北5门旁",
+                "type": "购物服务;专卖店;书店",
+                "distance": 457,
+                "location": {
+                  "lng": 118.792621,
+                  "lat": 32.06322
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0KAOH2KX2",
+                "name": "奇点书集(羲和广场店)",
+                "address": "中山路286号羲和商业广场2楼奇点书集内",
+                "type": "购物服务;购物相关场所;购物相关场所",
+                "distance": 749,
+                "location": {
+                  "lng": 118.785573,
+                  "lat": 32.054292
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B00190BMBP",
+                "name": "雅文书店(成贤街)",
+                "address": "成贤街92号成贤街92号小区",
+                "type": "购物服务;专卖店;书店",
+                "distance": 807,
+                "location": {
+                  "lng": 118.795854,
+                  "lat": 32.053686
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0LBLCNMAS",
+                "name": "成功书苑",
+                "address": "中山北路28号江苏商厦F16层",
+                "type": "科教文化服务;培训机构;培训机构",
+                "distance": 909,
+                "location": {
+                  "lng": 118.781425,
+                  "lat": 32.061775
+                },
+                "dwellMinutes": 30
+              }
+            ]
+          },
+          {
+            "id": "B0L29NQ3XT",
+            "name": "66CAFE",
+            "type": "餐饮服务;咖啡厅;咖啡厅",
+            "address": "台城路与西家大塘交叉口东南280米",
+            "location": {
+              "name": "66CAFE",
+              "longitude": 118.79642,
+              "latitude": 32.062296,
+              "location": "118.79642,32.062296"
+            },
+            "searchKeyword": "cafe",
+            "selectionReason": "66CAFE距离最近仅372米，适合刚从书店出来的散步节奏。作为美食猎人，清晨从一杯咖啡开始很有仪式感，偏内向的能量也需要这样安静的轻量空间来过渡。",
+            "dwellMinutes": 30,
+            "nextActionAt": "2026-06-07T01:17:00.000Z",
+            "arrivalTime": "2026-06-07T00:49:26.000Z",
+            "leaveTime": "2026-06-07T01:17:00.000Z",
+            "candidateSnapshot": [
+              {
+                "id": "B0L29NQ3XT",
+                "name": "66CAFE",
+                "address": "台城路与西家大塘交叉口东南280米",
+                "type": "餐饮服务;咖啡厅;咖啡厅",
+                "distance": 372,
+                "location": {
+                  "lng": 118.79642,
+                  "lat": 32.062296
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0FFFCQ2I9",
+                "name": "科学咖啡厅",
+                "address": "北京东路39号南京古生物博物馆F2",
+                "type": "餐饮服务;咖啡厅;咖啡厅",
+                "distance": 473,
+                "location": {
+                  "lng": 118.79561,
+                  "lat": 32.059804
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0FFH625T0",
+                "name": "UNiUNi(环亚凯瑟琳广场店)",
+                "address": "凯瑟琳广场1层",
+                "type": "餐饮服务;咖啡厅;咖啡厅",
+                "distance": 536,
+                "location": {
+                  "lng": 118.788866,
+                  "lat": 32.059602
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0LRRYJNTD",
+                "name": "nowwa挪瓦咖啡(美宜佳南京环亚凯瑟琳店)",
+                "address": "玄武门街道北京东路1号美宜佳便利店",
+                "type": "餐饮服务;咖啡厅;咖啡厅",
+                "distance": 549,
+                "location": {
+                  "lng": 118.788017,
+                  "lat": 32.060194
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0J6AC3AVG",
+                "name": "空山Null Hill Coffee(鼓楼广场店)",
+                "address": "峨眉路2号(樱桃鸭往里50米)",
+                "type": "餐饮服务;咖啡厅;咖啡厅",
+                "distance": 552,
+                "location": {
+                  "lng": 118.787139,
+                  "lat": 32.061471
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0JDKZ61LE",
+                "name": "CHOCURE巧可",
+                "address": "北极西村步道(鼓楼地铁站4B口步行400米)",
+                "type": "餐饮服务;咖啡厅;咖啡厅",
+                "distance": 584,
+                "location": {
+                  "lng": 118.787631,
+                  "lat": 32.060115
+                },
+                "dwellMinutes": 30
+              }
+            ]
+          },
+          {
+            "id": "B001911LNC",
+            "name": "马林医院旧址",
+            "type": "风景名胜;风景名胜相关;旅游景点",
+            "address": "中山路321-1号(鼓楼地铁站1号口步行200米)",
+            "location": {
+              "name": "马林医院旧址",
+              "longitude": 118.783248,
+              "latitude": 32.056965,
+              "location": "118.783248,32.056965"
+            },
+            "searchKeyword": "老建筑",
+            "selectionReason": "台城书房位于台城遗址之上，既是安静的书店，又承载着历史底蕴，完美契合喜欢书店和老建筑氛围的节奏。距离66CAFE仅495米，步行几分钟就到，很适合和Momo一起慢慢散步过去，在书香与古城墙的怀抱里安静待一会儿。",
+            "dwellMinutes": 30,
+            "nextActionAt": "2026-06-07T02:11:15.000Z",
+            "arrivalTime": "2026-06-07T01:41:15.000Z",
+            "leaveTime": "2026-06-07T02:11:15.000Z",
+            "candidateSnapshot": [
+              {
+                "id": "B001911LNC",
+                "name": "马林医院旧址",
+                "address": "中山路321-1号(鼓楼地铁站1号口步行200米)",
+                "type": "风景名胜;风景名胜相关;旅游景点",
+                "distance": 1377,
+                "location": {
+                  "lng": 118.783248,
+                  "lat": 32.056965
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0HRLC2FV9",
+                "name": "南京近代建筑博物馆",
+                "address": "杨将军巷9号南京D9街区F1层",
+                "type": "科教文化服务;博物馆;博物馆",
+                "distance": 1890,
+                "location": {
+                  "lng": 118.793965,
+                  "lat": 32.045442
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B001911KPA",
+                "name": "江宁织造博物馆",
+                "address": "碑亭巷9号",
+                "type": "科教文化服务;博物馆;博物馆",
+                "distance": 2255,
+                "location": {
+                  "lng": 118.794071,
+                  "lat": 32.042136
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B001907TGR",
+                "name": "南京博物院",
+                "address": "中山东路321号",
+                "type": "科教文化服务;博物馆;博物馆",
+                "distance": 3609,
+                "location": {
+                  "lng": 118.825064,
+                  "lat": 32.040802
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B00190B8ZD",
+                "name": "南京市博物馆",
+                "address": "冶山道院3号楼",
+                "type": "科教文化服务;博物馆;博物馆",
+                "distance": 3667,
+                "location": {
+                  "lng": 118.77545,
+                  "lat": 32.034552
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B00190AMPT",
+                "name": "朝天宫",
+                "address": "朝天宫4号(朝天宫地铁站1号口步行210米)",
+                "type": "风景名胜;风景名胜;国家级景点",
+                "distance": 3694,
+                "location": {
+                  "lng": 118.77532,
+                  "lat": 32.034344
+                },
+                "dwellMinutes": 30
+              }
+            ]
+          },
+          {
+            "id": "B0KAOH2KX2",
+            "name": "奇点书集(羲和广场店)",
+            "type": "购物服务;购物相关场所;购物相关场所",
+            "address": "中山路286号羲和商业广场2楼奇点书集内",
+            "location": {
+              "name": "奇点书集(羲和广场店)",
+              "longitude": 118.785573,
+              "latitude": 32.054292,
+              "location": "118.785573,32.054292"
+            },
+            "searchKeyword": "bookstore",
+            "selectionReason": "奇点书集是一家有温度的书店，符合你偏爱 bookstore 和文化空间的节奏。距离只有369米，和 Momo 一起散步过去刚刚好，轻松又惬意～",
+            "dwellMinutes": 43,
+            "nextActionAt": "2026-06-07T03:00:00.000Z",
+            "arrivalTime": "2026-06-07T02:18:47.000Z",
+            "leaveTime": "2026-06-07T03:00:00.000Z",
+            "candidateSnapshot": [
+              {
+                "id": "B0KAOH2KX2",
+                "name": "奇点书集(羲和广场店)",
+                "address": "中山路286号羲和商业广场2楼奇点书集内",
+                "type": "购物服务;购物相关场所;购物相关场所",
+                "distance": 369,
+                "location": {
+                  "lng": 118.785573,
+                  "lat": 32.054292
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0LBLCNMAS",
+                "name": "成功书苑",
+                "address": "中山北路28号江苏商厦F16层",
+                "type": "科教文化服务;培训机构;培训机构",
+                "distance": 562,
+                "location": {
+                  "lng": 118.781425,
+                  "lat": 32.061775
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0FFF3NEE0",
+                "name": "万象书坊",
+                "address": "金银街8号苏富特大厦1层",
+                "type": "购物服务;专卖店;书店",
+                "distance": 583,
+                "location": {
+                  "lng": 118.777099,
+                  "lat": 32.057508
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B001909HLU",
+                "name": "唯楚书店(名人花园店)",
+                "address": "汉口路48号",
+                "type": "购物服务;专卖店;书店",
+                "distance": 604,
+                "location": {
+                  "lng": 118.777882,
+                  "lat": 32.053993
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0G2Z7HURI",
+                "name": "宏伟古籍书店",
+                "address": "青岛路10-102号",
+                "type": "购物服务;专卖店;书店",
+                "distance": 645,
+                "location": {
+                  "lng": 118.778319,
+                  "lat": 32.05294
+                },
+                "dwellMinutes": 30
+              },
+              {
+                "id": "B0FFF90DI3",
+                "name": "学人书店(陶谷新村)",
+                "address": "汉口路48号4单元",
+                "type": "购物服务;专卖店;书店",
+                "distance": 652,
+                "location": {
+                  "lng": 118.7772,
+                  "lat": 32.05413
+                },
+                "dwellMinutes": 30
+              }
+            ]
+          }
+        ],
+        "routeSegments": [
+          {
+            "id": "segment_1",
+            "provider": "amap",
+            "providerLabel": "高德单段路线",
+            "mode": "walking",
+            "modeLabel": "步行",
+            "from": {
+              "name": "我的当前位置",
+              "longitude": 118.79067012275132,
+              "latitude": 32.05945941653546,
+              "location": "118.79067012275132,32.05945941653546"
+            },
+            "to": {
+              "name": "卫群书店(西家大塘店)",
+              "longitude": 118.792621,
+              "latitude": 32.06322,
+              "location": "118.792621,32.06322"
+            },
+            "distance": 896,
+            "duration": 717,
+            "steps": [
+              {
+                "instruction": "向西北步行111米向左前方行走",
+                "road": "",
+                "distance": 0,
+                "duration": 89
+              },
+              {
+                "instruction": "向西北步行38米左转",
+                "road": "",
+                "distance": 0,
+                "duration": 30
+              },
+              {
+                "instruction": "向西步行151米右转",
+                "road": "",
+                "distance": 0,
+                "duration": 121
+              },
+              {
+                "instruction": "沿北极西村步道向东北步行169米向右前方行走",
+                "road": "北极西村步道",
+                "distance": 0,
+                "duration": 135
+              },
+              {
+                "instruction": "沿峨嵋路向东北步行112米向左前方行走",
+                "road": "峨嵋路",
+                "distance": 0,
+                "duration": 90
+              },
+              {
+                "instruction": "向东北步行33米向右前方行走",
+                "road": "",
+                "distance": 0,
+                "duration": 26
+              },
+              {
+                "instruction": "向东南步行16米左转",
+                "road": "",
+                "distance": 0,
+                "duration": 13
+              },
+              {
+                "instruction": "沿西家大塘向东北步行232米右转",
+                "road": "西家大塘",
+                "distance": 0,
+                "duration": 186
+              },
+              {
+                "instruction": "向东步行34米到达目的地",
+                "road": "",
+                "distance": 0,
+                "duration": 27
+              }
+            ],
+            "pathCoordinates": [
+              {
+                "longitude": 118.790538,
+                "latitude": 32.059384
+              },
+              {
+                "longitude": 118.79043,
+                "latitude": 32.059518
+              },
+              {
+                "longitude": 118.789766,
+                "latitude": 32.059805
+              },
+              {
+                "longitude": 118.789696,
+                "latitude": 32.059874
+              },
+              {
+                "longitude": 118.789635,
+                "latitude": 32.059974
+              },
+              {
+                "longitude": 118.789631,
+                "latitude": 32.059974
+              },
+              {
+                "longitude": 118.789462,
+                "latitude": 32.060109
+              },
+              {
+                "longitude": 118.789362,
+                "latitude": 32.060226
+              },
+              {
+                "longitude": 118.789358,
+                "latitude": 32.060226
+              },
+              {
+                "longitude": 118.789258,
+                "latitude": 32.0602
+              },
+              {
+                "longitude": 118.789067,
+                "latitude": 32.060126
+              },
+              {
+                "longitude": 118.789006,
+                "latitude": 32.060117
+              },
+              {
+                "longitude": 118.788785,
+                "latitude": 32.060204
+              },
+              {
+                "longitude": 118.788746,
+                "latitude": 32.060247
+              },
+              {
+                "longitude": 118.788689,
+                "latitude": 32.060373
+              },
+              {
+                "longitude": 118.788646,
+                "latitude": 32.060399
+              },
+              {
+                "longitude": 118.788598,
+                "latitude": 32.060404
+              },
+              {
+                "longitude": 118.788529,
+                "latitude": 32.060399
+              },
+              {
+                "longitude": 118.788477,
+                "latitude": 32.060373
+              },
+              {
+                "longitude": 118.788329,
+                "latitude": 32.060169
+              },
+              {
+                "longitude": 118.788307,
+                "latitude": 32.060152
+              },
+              {
+                "longitude": 118.788151,
+                "latitude": 32.060104
+              },
+              {
+                "longitude": 118.78809,
+                "latitude": 32.060087
+              },
+              {
+                "longitude": 118.78809,
+                "latitude": 32.060082
+              },
+              {
+                "longitude": 118.788333,
+                "latitude": 32.060512
+              },
+              {
+                "longitude": 118.788546,
+                "latitude": 32.060859
+              },
+              {
+                "longitude": 118.788741,
+                "latitude": 32.061168
+              },
+              {
+                "longitude": 118.788802,
+                "latitude": 32.061272
+              },
+              {
+                "longitude": 118.788893,
+                "latitude": 32.061463
+              },
+              {
+                "longitude": 118.789041,
+                "latitude": 32.061597
+              },
+              {
+                "longitude": 118.789327,
+                "latitude": 32.061827
+              },
+              {
+                "longitude": 118.78947,
+                "latitude": 32.061944
+              },
+              {
+                "longitude": 118.789766,
+                "latitude": 32.062153
+              },
+              {
+                "longitude": 118.789774,
+                "latitude": 32.062201
+              },
+              {
+                "longitude": 118.789826,
+                "latitude": 32.062261
+              },
+              {
+                "longitude": 118.789944,
+                "latitude": 32.062339
+              },
+              {
+                "longitude": 118.79,
+                "latitude": 32.062352
+              },
+              {
+                "longitude": 118.790087,
+                "latitude": 32.062339
+              },
+              {
+                "longitude": 118.790139,
+                "latitude": 32.062287
+              },
+              {
+                "longitude": 118.790139,
+                "latitude": 32.062283
+              },
+              {
+                "longitude": 118.790629,
+                "latitude": 32.062461
+              },
+              {
+                "longitude": 118.791163,
+                "latitude": 32.0626
+              },
+              {
+                "longitude": 118.791467,
+                "latitude": 32.0627
+              },
+              {
+                "longitude": 118.79191,
+                "latitude": 32.062964
+              },
+              {
+                "longitude": 118.792083,
+                "latitude": 32.063086
+              },
+              {
+                "longitude": 118.792218,
+                "latitude": 32.063181
+              },
+              {
+                "longitude": 118.792313,
+                "latitude": 32.06326
+              },
+              {
+                "longitude": 118.792357,
+                "latitude": 32.063207
+              },
+              {
+                "longitude": 118.792413,
+                "latitude": 32.063164
+              },
+              {
+                "longitude": 118.792483,
+                "latitude": 32.063155
+              },
+              {
+                "longitude": 118.7926,
+                "latitude": 32.063238
+              }
+            ]
+          },
+          {
+            "id": "segment_2",
+            "provider": "amap",
+            "providerLabel": "高德单段路线",
+            "mode": "walking",
+            "modeLabel": "步行",
+            "from": {
+              "name": "卫群书店(西家大塘店)",
+              "longitude": 118.792621,
+              "latitude": 32.06322,
+              "location": "118.792621,32.06322"
+            },
+            "to": {
+              "name": "66CAFE",
+              "longitude": 118.79642,
+              "latitude": 32.062296,
+              "location": "118.79642,32.062296"
+            },
+            "distance": 561,
+            "duration": 449,
+            "steps": [
+              {
+                "instruction": "向西步行34米右转",
+                "road": "",
+                "distance": 0,
+                "duration": 27
+              },
+              {
+                "instruction": "沿西家大塘向东北步行248米向右前方行走",
+                "road": "西家大塘",
+                "distance": 0,
+                "duration": 198
+              },
+              {
+                "instruction": "向东南步行271米右转",
+                "road": "",
+                "distance": 0,
+                "duration": 217
+              },
+              {
+                "instruction": "向西步行8米到达目的地",
+                "road": "",
+                "distance": 0,
+                "duration": 6
+              }
+            ],
+            "pathCoordinates": [
+              {
+                "longitude": 118.7926,
+                "latitude": 32.063238
+              },
+              {
+                "longitude": 118.792487,
+                "latitude": 32.063155
+              },
+              {
+                "longitude": 118.792418,
+                "latitude": 32.06316
+              },
+              {
+                "longitude": 118.792361,
+                "latitude": 32.063203
+              },
+              {
+                "longitude": 118.792318,
+                "latitude": 32.06326
+              },
+              {
+                "longitude": 118.792313,
+                "latitude": 32.06326
+              },
+              {
+                "longitude": 118.792995,
+                "latitude": 32.063763
+              },
+              {
+                "longitude": 118.793264,
+                "latitude": 32.063976
+              },
+              {
+                "longitude": 118.79355,
+                "latitude": 32.064158
+              },
+              {
+                "longitude": 118.793694,
+                "latitude": 32.064206
+              },
+              {
+                "longitude": 118.793997,
+                "latitude": 32.064223
+              },
+              {
+                "longitude": 118.79454,
+                "latitude": 32.064149
+              },
+              {
+                "longitude": 118.79454,
+                "latitude": 32.064145
+              },
+              {
+                "longitude": 118.794701,
+                "latitude": 32.064036
+              },
+              {
+                "longitude": 118.794944,
+                "latitude": 32.063828
+              },
+              {
+                "longitude": 118.795143,
+                "latitude": 32.063659
+              },
+              {
+                "longitude": 118.795851,
+                "latitude": 32.063003
+              },
+              {
+                "longitude": 118.796146,
+                "latitude": 32.062739
+              },
+              {
+                "longitude": 118.796528,
+                "latitude": 32.062374
+              },
+              {
+                "longitude": 118.796528,
+                "latitude": 32.06237
+              },
+              {
+                "longitude": 118.796441,
+                "latitude": 32.062365
+              }
+            ]
+          },
+          {
+            "id": "segment_3",
+            "provider": "amap",
+            "providerLabel": "高德单段路线",
+            "mode": "walking",
+            "modeLabel": "步行",
+            "from": {
+              "name": "66CAFE",
+              "longitude": 118.79642,
+              "latitude": 32.062296,
+              "location": "118.79642,32.062296"
+            },
+            "to": {
+              "name": "马林医院旧址",
+              "longitude": 118.783248,
+              "latitude": 32.056965,
+              "location": "118.783248,32.056965"
+            },
+            "distance": 1819,
+            "duration": 1455,
+            "steps": [
+              {
+                "instruction": "向东步行8米右转",
+                "road": "",
+                "distance": 0,
+                "duration": 6
+              },
+              {
+                "instruction": "沿鸡鸣寺路向南步行455米右转",
+                "road": "鸡鸣寺路",
+                "distance": 0,
+                "duration": 364
+              },
+              {
+                "instruction": "向西步行53米左转",
+                "road": "",
+                "distance": 0,
+                "duration": 42
+              },
+              {
+                "instruction": "沿北京东路向南步行59米右转",
+                "road": "北京东路",
+                "distance": 0,
+                "duration": 47
+              },
+              {
+                "instruction": "向西步行949米左转",
+                "road": "",
+                "distance": 0,
+                "duration": 759
+              },
+              {
+                "instruction": "步行43米左转",
+                "road": "",
+                "distance": 0,
+                "duration": 34
+              },
+              {
+                "instruction": "向南步行29米右转",
+                "road": "",
+                "distance": 0,
+                "duration": 23
+              },
+              {
+                "instruction": "向南步行133米右转",
+                "road": "",
+                "distance": 0,
+                "duration": 106
+              },
+              {
+                "instruction": "向西步行90米到达目的地",
+                "road": "",
+                "distance": 0,
+                "duration": 72
+              }
+            ],
+            "pathCoordinates": [
+              {
+                "longitude": 118.796437,
+                "latitude": 32.062361
+              },
+              {
+                "longitude": 118.796528,
+                "latitude": 32.06237
+              },
+              {
+                "longitude": 118.796576,
+                "latitude": 32.062309
+              },
+              {
+                "longitude": 118.796589,
+                "latitude": 32.062227
+              },
+              {
+                "longitude": 118.79661,
+                "latitude": 32.061923
+              },
+              {
+                "longitude": 118.796589,
+                "latitude": 32.061714
+              },
+              {
+                "longitude": 118.796541,
+                "latitude": 32.061528
+              },
+              {
+                "longitude": 118.796432,
+                "latitude": 32.061254
+              },
+              {
+                "longitude": 118.796341,
+                "latitude": 32.061107
+              },
+              {
+                "longitude": 118.796107,
+                "latitude": 32.060781
+              },
+              {
+                "longitude": 118.796046,
+                "latitude": 32.060681
+              },
+              {
+                "longitude": 118.795833,
+                "latitude": 32.060174
+              },
+              {
+                "longitude": 118.795751,
+                "latitude": 32.059978
+              },
+              {
+                "longitude": 118.795729,
+                "latitude": 32.059913
+              },
+              {
+                "longitude": 118.795499,
+                "latitude": 32.059384
+              },
+              {
+                "longitude": 118.795317,
+                "latitude": 32.059036
+              },
+              {
+                "longitude": 118.795152,
+                "latitude": 32.058767
+              },
+              {
+                "longitude": 118.795052,
+                "latitude": 32.058537
+              },
+              {
+                "longitude": 118.795048,
+                "latitude": 32.058533
+              },
+              {
+                "longitude": 118.794848,
+                "latitude": 32.058468
+              },
+              {
+                "longitude": 118.794679,
+                "latitude": 32.058455
+              },
+              {
+                "longitude": 118.794497,
+                "latitude": 32.058433
+              },
+              {
+                "longitude": 118.794492,
+                "latitude": 32.058429
+              },
+              {
+                "longitude": 118.794488,
+                "latitude": 32.058273
+              },
+              {
+                "longitude": 118.79447,
+                "latitude": 32.058108
+              },
+              {
+                "longitude": 118.794449,
+                "latitude": 32.057899
+              },
+              {
+                "longitude": 118.794444,
+                "latitude": 32.057895
+              },
+              {
+                "longitude": 118.794262,
+                "latitude": 32.05803
+              },
+              {
+                "longitude": 118.793056,
+                "latitude": 32.05806
+              },
+              {
+                "longitude": 118.792691,
+                "latitude": 32.05806
+              },
+              {
+                "longitude": 118.79145,
+                "latitude": 32.058103
+              },
+              {
+                "longitude": 118.791141,
+                "latitude": 32.058112
+              },
+              {
+                "longitude": 118.790803,
+                "latitude": 32.058142
+              },
+              {
+                "longitude": 118.789397,
+                "latitude": 32.058247
+              },
+              {
+                "longitude": 118.78911,
+                "latitude": 32.058268
+              },
+              {
+                "longitude": 118.788924,
+                "latitude": 32.058281
+              },
+              {
+                "longitude": 118.788034,
+                "latitude": 32.058351
+              },
+              {
+                "longitude": 118.787674,
+                "latitude": 32.058381
+              },
+              {
+                "longitude": 118.787101,
+                "latitude": 32.058424
+              },
+              {
+                "longitude": 118.786997,
+                "latitude": 32.058437
+              },
+              {
+                "longitude": 118.784766,
+                "latitude": 32.058598
+              },
+              {
+                "longitude": 118.784631,
+                "latitude": 32.058559
+              },
+              {
+                "longitude": 118.784453,
+                "latitude": 32.058503
+              },
+              {
+                "longitude": 118.784449,
+                "latitude": 32.058498
+              },
+              {
+                "longitude": 118.784436,
+                "latitude": 32.05842
+              },
+              {
+                "longitude": 118.784392,
+                "latitude": 32.05832
+              },
+              {
+                "longitude": 118.784371,
+                "latitude": 32.058294
+              },
+              {
+                "longitude": 118.78428,
+                "latitude": 32.058251
+              },
+              {
+                "longitude": 118.784193,
+                "latitude": 32.058238
+              },
+              {
+                "longitude": 118.784188,
+                "latitude": 32.058234
+              },
+              {
+                "longitude": 118.78421,
+                "latitude": 32.058108
+              },
+              {
+                "longitude": 118.784227,
+                "latitude": 32.057973
+              },
+              {
+                "longitude": 118.784223,
+                "latitude": 32.057969
+              },
+              {
+                "longitude": 118.784162,
+                "latitude": 32.057969
+              },
+              {
+                "longitude": 118.784036,
+                "latitude": 32.057969
+              },
+              {
+                "longitude": 118.783954,
+                "latitude": 32.057969
+              },
+              {
+                "longitude": 118.783954,
+                "latitude": 32.057812
+              },
+              {
+                "longitude": 118.783958,
+                "latitude": 32.057396
+              },
+              {
+                "longitude": 118.783958,
+                "latitude": 32.056988
+              },
+              {
+                "longitude": 118.783958,
+                "latitude": 32.056984
+              },
+              {
+                "longitude": 118.783806,
+                "latitude": 32.056988
+              },
+              {
+                "longitude": 118.783733,
+                "latitude": 32.056992
+              },
+              {
+                "longitude": 118.783655,
+                "latitude": 32.057018
+              },
+              {
+                "longitude": 118.783472,
+                "latitude": 32.057222
+              },
+              {
+                "longitude": 118.783424,
+                "latitude": 32.057222
+              },
+              {
+                "longitude": 118.78339,
+                "latitude": 32.057205
+              },
+              {
+                "longitude": 118.783346,
+                "latitude": 32.057153
+              },
+              {
+                "longitude": 118.783242,
+                "latitude": 32.057101
+              },
+              {
+                "longitude": 118.783186,
+                "latitude": 32.057075
+              }
+            ]
+          },
+          {
+            "id": "segment_4",
+            "provider": "amap",
+            "providerLabel": "高德单段路线",
+            "mode": "walking",
+            "modeLabel": "步行",
+            "from": {
+              "name": "马林医院旧址",
+              "longitude": 118.783248,
+              "latitude": 32.056965,
+              "location": "118.783248,32.056965"
+            },
+            "to": {
+              "name": "奇点书集(羲和广场店)",
+              "longitude": 118.785573,
+              "latitude": 32.054292,
+              "location": "118.785573,32.054292"
+            },
+            "distance": 565,
+            "duration": 452,
+            "steps": [
+              {
+                "instruction": "向东北步行24米向右前方行走",
+                "road": "",
+                "distance": 0,
+                "duration": 19
+              },
+              {
+                "instruction": "向东南步行66米右转",
+                "road": "",
+                "distance": 0,
+                "duration": 53
+              },
+              {
+                "instruction": "向南步行331米左转",
+                "road": "",
+                "distance": 0,
+                "duration": 265
+              },
+              {
+                "instruction": "沿薛家巷步行126米左转",
+                "road": "薛家巷",
+                "distance": 0,
+                "duration": 101
+              },
+              {
+                "instruction": "向北步行18米到达目的地",
+                "road": "",
+                "distance": 0,
+                "duration": 14
+              }
+            ],
+            "pathCoordinates": [
+              {
+                "longitude": 118.783181,
+                "latitude": 32.05707
+              },
+              {
+                "longitude": 118.783238,
+                "latitude": 32.057096
+              },
+              {
+                "longitude": 118.783342,
+                "latitude": 32.057148
+              },
+              {
+                "longitude": 118.783385,
+                "latitude": 32.057201
+              },
+              {
+                "longitude": 118.78342,
+                "latitude": 32.057222
+              },
+              {
+                "longitude": 118.783468,
+                "latitude": 32.057222
+              },
+              {
+                "longitude": 118.78365,
+                "latitude": 32.057023
+              },
+              {
+                "longitude": 118.783728,
+                "latitude": 32.056997
+              },
+              {
+                "longitude": 118.783802,
+                "latitude": 32.056992
+              },
+              {
+                "longitude": 118.783958,
+                "latitude": 32.056988
+              },
+              {
+                "longitude": 118.783958,
+                "latitude": 32.056984
+              },
+              {
+                "longitude": 118.78398,
+                "latitude": 32.056458
+              },
+              {
+                "longitude": 118.783915,
+                "latitude": 32.055903
+              },
+              {
+                "longitude": 118.783906,
+                "latitude": 32.055226
+              },
+              {
+                "longitude": 118.783919,
+                "latitude": 32.054206
+              },
+              {
+                "longitude": 118.784049,
+                "latitude": 32.054019
+              },
+              {
+                "longitude": 118.784049,
+                "latitude": 32.054015
+              },
+              {
+                "longitude": 118.784136,
+                "latitude": 32.054019
+              },
+              {
+                "longitude": 118.784149,
+                "latitude": 32.054019
+              },
+              {
+                "longitude": 118.784175,
+                "latitude": 32.054028
+              },
+              {
+                "longitude": 118.784188,
+                "latitude": 32.054028
+              },
+              {
+                "longitude": 118.785399,
+                "latitude": 32.054089
+              },
+              {
+                "longitude": 118.785399,
+                "latitude": 32.054093
+              },
+              {
+                "longitude": 118.785369,
+                "latitude": 32.054258
+              }
+            ]
+          }
+        ],
+        "summary": "No more feasible next stop could be planned within today's time window.",
+        "timeline": [
+          {
+            "index": 1,
+            "name": "卫群书店(西家大塘店)",
+            "type": "购物服务;专卖店;书店",
+            "arrivalTime": "2026-06-07T00:11:57.000Z",
+            "leaveTime": "2026-06-07T00:41:57.000Z",
+            "dwellMinutes": 30,
+            "selectionReason": "UNiUNi是南京本土精品咖啡，距离仅170米，凌晨时分安静又温暖，适合内向美食猎人和Momo开启一段慢节奏的探索。咖啡香气和低调的氛围，正是情绪线索探索的好起点。"
+          },
+          {
+            "index": 2,
+            "name": "66CAFE",
+            "type": "餐饮服务;咖啡厅;咖啡厅",
+            "arrivalTime": "2026-06-07T00:49:26.000Z",
+            "leaveTime": "2026-06-07T01:17:00.000Z",
+            "dwellMinutes": 30,
+            "selectionReason": "66CAFE距离最近仅372米，适合刚从书店出来的散步节奏。作为美食猎人，清晨从一杯咖啡开始很有仪式感，偏内向的能量也需要这样安静的轻量空间来过渡。"
+          },
+          {
+            "index": 3,
+            "name": "马林医院旧址",
+            "type": "风景名胜;风景名胜相关;旅游景点",
+            "arrivalTime": "2026-06-07T01:41:15.000Z",
+            "leaveTime": "2026-06-07T02:11:15.000Z",
+            "dwellMinutes": 30,
+            "selectionReason": "台城书房位于台城遗址之上，既是安静的书店，又承载着历史底蕴，完美契合喜欢书店和老建筑氛围的节奏。距离66CAFE仅495米，步行几分钟就到，很适合和Momo一起慢慢散步过去，在书香与古城墙的怀抱里安静待一会儿。"
+          },
+          {
+            "index": 4,
+            "name": "奇点书集(羲和广场店)",
+            "type": "购物服务;购物相关场所;购物相关场所",
+            "arrivalTime": "2026-06-07T02:18:47.000Z",
+            "leaveTime": "2026-06-07T03:00:00.000Z",
+            "dwellMinutes": 43,
+            "selectionReason": "奇点书集是一家有温度的书店，符合你偏爱 bookstore 和文化空间的节奏。距离只有369米，和 Momo 一起散步过去刚刚好，轻松又惬意～"
+          }
+        ],
+        "plan": {
+          "provider": "amap",
+          "providerLabel": "探索路线",
+          "mode": "walking",
+          "modeLabel": "步行",
+          "distance": 3841,
+          "duration": 3073,
+          "points": [
+            {
+              "id": "point_1",
+              "name": "我的当前位置",
+              "tag": "",
+              "stayMinutes": 0,
+              "location": "118.79067012275132,32.05945941653546",
+              "longitude": 118.79067012275132,
+              "latitude": 32.05945941653546
+            },
+            {
+              "id": "B001911RQO",
+              "name": "卫群书店(西家大塘店)",
+              "tag": "购物服务;专卖店;书店",
+              "stayMinutes": 30,
+              "location": "118.792621,32.06322",
+              "longitude": 118.792621,
+              "latitude": 32.06322
+            },
+            {
+              "id": "B0L29NQ3XT",
+              "name": "66CAFE",
+              "tag": "餐饮服务;咖啡厅;咖啡厅",
+              "stayMinutes": 30,
+              "location": "118.79642,32.062296",
+              "longitude": 118.79642,
+              "latitude": 32.062296
+            },
+            {
+              "id": "B001911LNC",
+              "name": "马林医院旧址",
+              "tag": "风景名胜;风景名胜相关;旅游景点",
+              "stayMinutes": 30,
+              "location": "118.783248,32.056965",
+              "longitude": 118.783248,
+              "latitude": 32.056965
+            },
+            {
+              "id": "B0KAOH2KX2",
+              "name": "奇点书集(羲和广场店)",
+              "tag": "购物服务;购物相关场所;购物相关场所",
+              "stayMinutes": 43,
+              "location": "118.785573,32.054292",
+              "longitude": 118.785573,
+              "latitude": 32.054292
+            }
+          ],
+          "steps": [
+            {
+              "instruction": "向西北步行111米向左前方行走",
+              "road": "",
+              "distance": 0,
+              "duration": 89
+            },
+            {
+              "instruction": "向西北步行38米左转",
+              "road": "",
+              "distance": 0,
+              "duration": 30
+            },
+            {
+              "instruction": "向西步行151米右转",
+              "road": "",
+              "distance": 0,
+              "duration": 121
+            },
+            {
+              "instruction": "沿北极西村步道向东北步行169米向右前方行走",
+              "road": "北极西村步道",
+              "distance": 0,
+              "duration": 135
+            },
+            {
+              "instruction": "沿峨嵋路向东北步行112米向左前方行走",
+              "road": "峨嵋路",
+              "distance": 0,
+              "duration": 90
+            },
+            {
+              "instruction": "向东北步行33米向右前方行走",
+              "road": "",
+              "distance": 0,
+              "duration": 26
+            },
+            {
+              "instruction": "向东南步行16米左转",
+              "road": "",
+              "distance": 0,
+              "duration": 13
+            },
+            {
+              "instruction": "沿西家大塘向东北步行232米右转",
+              "road": "西家大塘",
+              "distance": 0,
+              "duration": 186
+            },
+            {
+              "instruction": "向东步行34米到达目的地",
+              "road": "",
+              "distance": 0,
+              "duration": 27
+            },
+            {
+              "instruction": "向西步行34米右转",
+              "road": "",
+              "distance": 0,
+              "duration": 27
+            },
+            {
+              "instruction": "沿西家大塘向东北步行248米向右前方行走",
+              "road": "西家大塘",
+              "distance": 0,
+              "duration": 198
+            },
+            {
+              "instruction": "向东南步行271米右转",
+              "road": "",
+              "distance": 0,
+              "duration": 217
+            },
+            {
+              "instruction": "向西步行8米到达目的地",
+              "road": "",
+              "distance": 0,
+              "duration": 6
+            },
+            {
+              "instruction": "向东步行8米右转",
+              "road": "",
+              "distance": 0,
+              "duration": 6
+            },
+            {
+              "instruction": "沿鸡鸣寺路向南步行455米右转",
+              "road": "鸡鸣寺路",
+              "distance": 0,
+              "duration": 364
+            },
+            {
+              "instruction": "向西步行53米左转",
+              "road": "",
+              "distance": 0,
+              "duration": 42
+            },
+            {
+              "instruction": "沿北京东路向南步行59米右转",
+              "road": "北京东路",
+              "distance": 0,
+              "duration": 47
+            },
+            {
+              "instruction": "向西步行949米左转",
+              "road": "",
+              "distance": 0,
+              "duration": 759
+            },
+            {
+              "instruction": "步行43米左转",
+              "road": "",
+              "distance": 0,
+              "duration": 34
+            },
+            {
+              "instruction": "向南步行29米右转",
+              "road": "",
+              "distance": 0,
+              "duration": 23
+            },
+            {
+              "instruction": "向南步行133米右转",
+              "road": "",
+              "distance": 0,
+              "duration": 106
+            },
+            {
+              "instruction": "向西步行90米到达目的地",
+              "road": "",
+              "distance": 0,
+              "duration": 72
+            },
+            {
+              "instruction": "向东北步行24米向右前方行走",
+              "road": "",
+              "distance": 0,
+              "duration": 19
+            },
+            {
+              "instruction": "向东南步行66米右转",
+              "road": "",
+              "distance": 0,
+              "duration": 53
+            },
+            {
+              "instruction": "向南步行331米左转",
+              "road": "",
+              "distance": 0,
+              "duration": 265
+            },
+            {
+              "instruction": "沿薛家巷步行126米左转",
+              "road": "薛家巷",
+              "distance": 0,
+              "duration": 101
+            },
+            {
+              "instruction": "向北步行18米到达目的地",
+              "road": "",
+              "distance": 0,
+              "duration": 14
+            }
+          ],
+          "pathCoordinates": [
+            {
+              "longitude": 118.790538,
+              "latitude": 32.059384
+            },
+            {
+              "longitude": 118.79043,
+              "latitude": 32.059518
+            },
+            {
+              "longitude": 118.789766,
+              "latitude": 32.059805
+            },
+            {
+              "longitude": 118.789696,
+              "latitude": 32.059874
+            },
+            {
+              "longitude": 118.789635,
+              "latitude": 32.059974
+            },
+            {
+              "longitude": 118.789631,
+              "latitude": 32.059974
+            },
+            {
+              "longitude": 118.789462,
+              "latitude": 32.060109
+            },
+            {
+              "longitude": 118.789362,
+              "latitude": 32.060226
+            },
+            {
+              "longitude": 118.789358,
+              "latitude": 32.060226
+            },
+            {
+              "longitude": 118.789258,
+              "latitude": 32.0602
+            },
+            {
+              "longitude": 118.789067,
+              "latitude": 32.060126
+            },
+            {
+              "longitude": 118.789006,
+              "latitude": 32.060117
+            },
+            {
+              "longitude": 118.788785,
+              "latitude": 32.060204
+            },
+            {
+              "longitude": 118.788746,
+              "latitude": 32.060247
+            },
+            {
+              "longitude": 118.788689,
+              "latitude": 32.060373
+            },
+            {
+              "longitude": 118.788646,
+              "latitude": 32.060399
+            },
+            {
+              "longitude": 118.788598,
+              "latitude": 32.060404
+            },
+            {
+              "longitude": 118.788529,
+              "latitude": 32.060399
+            },
+            {
+              "longitude": 118.788477,
+              "latitude": 32.060373
+            },
+            {
+              "longitude": 118.788329,
+              "latitude": 32.060169
+            },
+            {
+              "longitude": 118.788307,
+              "latitude": 32.060152
+            },
+            {
+              "longitude": 118.788151,
+              "latitude": 32.060104
+            },
+            {
+              "longitude": 118.78809,
+              "latitude": 32.060087
+            },
+            {
+              "longitude": 118.78809,
+              "latitude": 32.060082
+            },
+            {
+              "longitude": 118.788333,
+              "latitude": 32.060512
+            },
+            {
+              "longitude": 118.788546,
+              "latitude": 32.060859
+            },
+            {
+              "longitude": 118.788741,
+              "latitude": 32.061168
+            },
+            {
+              "longitude": 118.788802,
+              "latitude": 32.061272
+            },
+            {
+              "longitude": 118.788893,
+              "latitude": 32.061463
+            },
+            {
+              "longitude": 118.789041,
+              "latitude": 32.061597
+            },
+            {
+              "longitude": 118.789327,
+              "latitude": 32.061827
+            },
+            {
+              "longitude": 118.78947,
+              "latitude": 32.061944
+            },
+            {
+              "longitude": 118.789766,
+              "latitude": 32.062153
+            },
+            {
+              "longitude": 118.789774,
+              "latitude": 32.062201
+            },
+            {
+              "longitude": 118.789826,
+              "latitude": 32.062261
+            },
+            {
+              "longitude": 118.789944,
+              "latitude": 32.062339
+            },
+            {
+              "longitude": 118.79,
+              "latitude": 32.062352
+            },
+            {
+              "longitude": 118.790087,
+              "latitude": 32.062339
+            },
+            {
+              "longitude": 118.790139,
+              "latitude": 32.062287
+            },
+            {
+              "longitude": 118.790139,
+              "latitude": 32.062283
+            },
+            {
+              "longitude": 118.790629,
+              "latitude": 32.062461
+            },
+            {
+              "longitude": 118.791163,
+              "latitude": 32.0626
+            },
+            {
+              "longitude": 118.791467,
+              "latitude": 32.0627
+            },
+            {
+              "longitude": 118.79191,
+              "latitude": 32.062964
+            },
+            {
+              "longitude": 118.792083,
+              "latitude": 32.063086
+            },
+            {
+              "longitude": 118.792218,
+              "latitude": 32.063181
+            },
+            {
+              "longitude": 118.792313,
+              "latitude": 32.06326
+            },
+            {
+              "longitude": 118.792357,
+              "latitude": 32.063207
+            },
+            {
+              "longitude": 118.792413,
+              "latitude": 32.063164
+            },
+            {
+              "longitude": 118.792483,
+              "latitude": 32.063155
+            },
+            {
+              "longitude": 118.7926,
+              "latitude": 32.063238
+            },
+            {
+              "longitude": 118.792487,
+              "latitude": 32.063155
+            },
+            {
+              "longitude": 118.792418,
+              "latitude": 32.06316
+            },
+            {
+              "longitude": 118.792361,
+              "latitude": 32.063203
+            },
+            {
+              "longitude": 118.792318,
+              "latitude": 32.06326
+            },
+            {
+              "longitude": 118.792313,
+              "latitude": 32.06326
+            },
+            {
+              "longitude": 118.792995,
+              "latitude": 32.063763
+            },
+            {
+              "longitude": 118.793264,
+              "latitude": 32.063976
+            },
+            {
+              "longitude": 118.79355,
+              "latitude": 32.064158
+            },
+            {
+              "longitude": 118.793694,
+              "latitude": 32.064206
+            },
+            {
+              "longitude": 118.793997,
+              "latitude": 32.064223
+            },
+            {
+              "longitude": 118.79454,
+              "latitude": 32.064149
+            },
+            {
+              "longitude": 118.79454,
+              "latitude": 32.064145
+            },
+            {
+              "longitude": 118.794701,
+              "latitude": 32.064036
+            },
+            {
+              "longitude": 118.794944,
+              "latitude": 32.063828
+            },
+            {
+              "longitude": 118.795143,
+              "latitude": 32.063659
+            },
+            {
+              "longitude": 118.795851,
+              "latitude": 32.063003
+            },
+            {
+              "longitude": 118.796146,
+              "latitude": 32.062739
+            },
+            {
+              "longitude": 118.796528,
+              "latitude": 32.062374
+            },
+            {
+              "longitude": 118.796528,
+              "latitude": 32.06237
+            },
+            {
+              "longitude": 118.796441,
+              "latitude": 32.062365
+            },
+            {
+              "longitude": 118.796437,
+              "latitude": 32.062361
+            },
+            {
+              "longitude": 118.796528,
+              "latitude": 32.06237
+            },
+            {
+              "longitude": 118.796576,
+              "latitude": 32.062309
+            },
+            {
+              "longitude": 118.796589,
+              "latitude": 32.062227
+            },
+            {
+              "longitude": 118.79661,
+              "latitude": 32.061923
+            },
+            {
+              "longitude": 118.796589,
+              "latitude": 32.061714
+            },
+            {
+              "longitude": 118.796541,
+              "latitude": 32.061528
+            },
+            {
+              "longitude": 118.796432,
+              "latitude": 32.061254
+            },
+            {
+              "longitude": 118.796341,
+              "latitude": 32.061107
+            },
+            {
+              "longitude": 118.796107,
+              "latitude": 32.060781
+            },
+            {
+              "longitude": 118.796046,
+              "latitude": 32.060681
+            },
+            {
+              "longitude": 118.795833,
+              "latitude": 32.060174
+            },
+            {
+              "longitude": 118.795751,
+              "latitude": 32.059978
+            },
+            {
+              "longitude": 118.795729,
+              "latitude": 32.059913
+            },
+            {
+              "longitude": 118.795499,
+              "latitude": 32.059384
+            },
+            {
+              "longitude": 118.795317,
+              "latitude": 32.059036
+            },
+            {
+              "longitude": 118.795152,
+              "latitude": 32.058767
+            },
+            {
+              "longitude": 118.795052,
+              "latitude": 32.058537
+            },
+            {
+              "longitude": 118.795048,
+              "latitude": 32.058533
+            },
+            {
+              "longitude": 118.794848,
+              "latitude": 32.058468
+            },
+            {
+              "longitude": 118.794679,
+              "latitude": 32.058455
+            },
+            {
+              "longitude": 118.794497,
+              "latitude": 32.058433
+            },
+            {
+              "longitude": 118.794492,
+              "latitude": 32.058429
+            },
+            {
+              "longitude": 118.794488,
+              "latitude": 32.058273
+            },
+            {
+              "longitude": 118.79447,
+              "latitude": 32.058108
+            },
+            {
+              "longitude": 118.794449,
+              "latitude": 32.057899
+            },
+            {
+              "longitude": 118.794444,
+              "latitude": 32.057895
+            },
+            {
+              "longitude": 118.794262,
+              "latitude": 32.05803
+            },
+            {
+              "longitude": 118.793056,
+              "latitude": 32.05806
+            },
+            {
+              "longitude": 118.792691,
+              "latitude": 32.05806
+            },
+            {
+              "longitude": 118.79145,
+              "latitude": 32.058103
+            },
+            {
+              "longitude": 118.791141,
+              "latitude": 32.058112
+            },
+            {
+              "longitude": 118.790803,
+              "latitude": 32.058142
+            },
+            {
+              "longitude": 118.789397,
+              "latitude": 32.058247
+            },
+            {
+              "longitude": 118.78911,
+              "latitude": 32.058268
+            },
+            {
+              "longitude": 118.788924,
+              "latitude": 32.058281
+            },
+            {
+              "longitude": 118.788034,
+              "latitude": 32.058351
+            },
+            {
+              "longitude": 118.787674,
+              "latitude": 32.058381
+            },
+            {
+              "longitude": 118.787101,
+              "latitude": 32.058424
+            },
+            {
+              "longitude": 118.786997,
+              "latitude": 32.058437
+            },
+            {
+              "longitude": 118.784766,
+              "latitude": 32.058598
+            },
+            {
+              "longitude": 118.784631,
+              "latitude": 32.058559
+            },
+            {
+              "longitude": 118.784453,
+              "latitude": 32.058503
+            },
+            {
+              "longitude": 118.784449,
+              "latitude": 32.058498
+            },
+            {
+              "longitude": 118.784436,
+              "latitude": 32.05842
+            },
+            {
+              "longitude": 118.784392,
+              "latitude": 32.05832
+            },
+            {
+              "longitude": 118.784371,
+              "latitude": 32.058294
+            },
+            {
+              "longitude": 118.78428,
+              "latitude": 32.058251
+            },
+            {
+              "longitude": 118.784193,
+              "latitude": 32.058238
+            },
+            {
+              "longitude": 118.784188,
+              "latitude": 32.058234
+            },
+            {
+              "longitude": 118.78421,
+              "latitude": 32.058108
+            },
+            {
+              "longitude": 118.784227,
+              "latitude": 32.057973
+            },
+            {
+              "longitude": 118.784223,
+              "latitude": 32.057969
+            },
+            {
+              "longitude": 118.784162,
+              "latitude": 32.057969
+            },
+            {
+              "longitude": 118.784036,
+              "latitude": 32.057969
+            },
+            {
+              "longitude": 118.783954,
+              "latitude": 32.057969
+            },
+            {
+              "longitude": 118.783954,
+              "latitude": 32.057812
+            },
+            {
+              "longitude": 118.783958,
+              "latitude": 32.057396
+            },
+            {
+              "longitude": 118.783958,
+              "latitude": 32.056988
+            },
+            {
+              "longitude": 118.783958,
+              "latitude": 32.056984
+            },
+            {
+              "longitude": 118.783806,
+              "latitude": 32.056988
+            },
+            {
+              "longitude": 118.783733,
+              "latitude": 32.056992
+            },
+            {
+              "longitude": 118.783655,
+              "latitude": 32.057018
+            },
+            {
+              "longitude": 118.783472,
+              "latitude": 32.057222
+            },
+            {
+              "longitude": 118.783424,
+              "latitude": 32.057222
+            },
+            {
+              "longitude": 118.78339,
+              "latitude": 32.057205
+            },
+            {
+              "longitude": 118.783346,
+              "latitude": 32.057153
+            },
+            {
+              "longitude": 118.783242,
+              "latitude": 32.057101
+            },
+            {
+              "longitude": 118.783186,
+              "latitude": 32.057075
+            },
+            {
+              "longitude": 118.783181,
+              "latitude": 32.05707
+            },
+            {
+              "longitude": 118.783238,
+              "latitude": 32.057096
+            },
+            {
+              "longitude": 118.783342,
+              "latitude": 32.057148
+            },
+            {
+              "longitude": 118.783385,
+              "latitude": 32.057201
+            },
+            {
+              "longitude": 118.78342,
+              "latitude": 32.057222
+            },
+            {
+              "longitude": 118.783468,
+              "latitude": 32.057222
+            },
+            {
+              "longitude": 118.78365,
+              "latitude": 32.057023
+            },
+            {
+              "longitude": 118.783728,
+              "latitude": 32.056997
+            },
+            {
+              "longitude": 118.783802,
+              "latitude": 32.056992
+            },
+            {
+              "longitude": 118.783958,
+              "latitude": 32.056988
+            },
+            {
+              "longitude": 118.783958,
+              "latitude": 32.056984
+            },
+            {
+              "longitude": 118.78398,
+              "latitude": 32.056458
+            },
+            {
+              "longitude": 118.783915,
+              "latitude": 32.055903
+            },
+            {
+              "longitude": 118.783906,
+              "latitude": 32.055226
+            },
+            {
+              "longitude": 118.783919,
+              "latitude": 32.054206
+            },
+            {
+              "longitude": 118.784049,
+              "latitude": 32.054019
+            },
+            {
+              "longitude": 118.784049,
+              "latitude": 32.054015
+            },
+            {
+              "longitude": 118.784136,
+              "latitude": 32.054019
+            },
+            {
+              "longitude": 118.784149,
+              "latitude": 32.054019
+            },
+            {
+              "longitude": 118.784175,
+              "latitude": 32.054028
+            },
+            {
+              "longitude": 118.784188,
+              "latitude": 32.054028
+            },
+            {
+              "longitude": 118.785399,
+              "latitude": 32.054089
+            },
+            {
+              "longitude": 118.785399,
+              "latitude": 32.054093
+            },
+            {
+              "longitude": 118.785369,
+              "latitude": 32.054258
+            }
+          ]
+        },
+        "nearbyShops": [
+          {
+            "id": "B001911RQO",
+            "name": "卫群书店(西家大塘店)",
+            "address": "西家大塘西北5门旁",
+            "type": "购物服务;专卖店;书店",
+            "queryKeyword": "bookstore",
+            "distance": 0,
+            "location": {
+              "lng": 118.792621,
+              "lat": 32.06322
+            }
+          },
+          {
+            "id": "B0L29NQ3XT",
+            "name": "66CAFE",
+            "address": "台城路与西家大塘交叉口东南280米",
+            "type": "餐饮服务;咖啡厅;咖啡厅",
+            "queryKeyword": "cafe",
+            "distance": 0,
+            "location": {
+              "lng": 118.79642,
+              "lat": 32.062296
+            }
+          },
+          {
+            "id": "B001911LNC",
+            "name": "马林医院旧址",
+            "address": "中山路321-1号(鼓楼地铁站1号口步行200米)",
+            "type": "风景名胜;风景名胜相关;旅游景点",
+            "queryKeyword": "老建筑",
+            "distance": 0,
+            "location": {
+              "lng": 118.783248,
+              "lat": 32.056965
+            }
+          },
+          {
+            "id": "B0KAOH2KX2",
+            "name": "奇点书集(羲和广场店)",
+            "address": "中山路286号羲和商业广场2楼奇点书集内",
+            "type": "购物服务;购物相关场所;购物相关场所",
+            "queryKeyword": "bookstore",
+            "distance": 0,
+            "location": {
+              "lng": 118.785573,
+              "lat": 32.054292
+            }
+          }
+        ],
+        "planningStartTime": "2026-06-07T00:00:00.000Z",
+        "dayEndTime": "2026-06-07T12:00:00.000Z",
+        "completionReason": "time_limit",
+        "meta": {
+          "developerMode": true,
+          "currentStatusKey": "completed",
+          "currentStatusLabel": "已收工",
+          "planningStartTime": "2026-06-07T00:00:00.000Z",
+          "dayEndTime": "2026-06-07T12:00:00.000Z",
+          "completionReason": "time_limit",
+          "feasibleStopCount": 4,
+          "endedBy": "time_limit",
+          "endedAt": "2026-06-07T03:00:00.000Z",
+          "phase": "completed",
+          "nextActionAt": "",
+          "currentStopName": "奇点书集(羲和广场店)",
+          "stopCount": 4
         }
       }
     }

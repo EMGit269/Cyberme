@@ -11,11 +11,13 @@ import {
   type AddedFriendWithDetails,
   exchangeStoryWithCyberMe,
   getAddedFriendsWithDetails,
+  getFriendConversationPreview,
   getCyberMeSocialProfile,
   getMockFriendByCyberMeId,
   getNearbyCyberMes,
   getRecommendedStrangers,
   hasAddedFriend,
+  removeFriend,
   type PublicCyberMeProfile,
   validateCyberMeId
 } from "@/lib/cybermeSocial";
@@ -82,6 +84,14 @@ export default function FriendsPage() {
     setModalOpen(true);
   }
 
+  function handleRemoveFriend(friendId: string) {
+    removeFriend(friendId);
+    if (searchResult?.id === friendId) {
+      setSearchResult(null);
+    }
+    refreshFriends();
+  }
+
   return (
     <main className="cyber-screen app-screen">
       <CyberBackdrop />
@@ -144,7 +154,17 @@ export default function FriendsPage() {
                     friend={friend}
                     failed={Boolean(failedImages[friend.id])}
                     onImageError={() => markFailed(friend.id)}
-                    action={<Link className="primary-button full" href={`/friends/${friend.id}/chat`}>聊天</Link>}
+                    preview={getFriendConversationPreview(friend.id)}
+                    action={
+                      <>
+                        <Link className="primary-button full" href={`/friends/${friend.id}/chat`}>
+                          聊天
+                        </Link>
+                        <button className="secondary-button full" type="button" onClick={() => handleRemoveFriend(friend.id)}>
+                          删除好友
+                        </button>
+                      </>
+                    }
                     key={friend.id}
                   />
                 ))}
@@ -257,12 +277,14 @@ function FriendProfileCard({
   friend,
   failed,
   onImageError,
-  action
+  action,
+  preview
 }: {
   friend: MockCyberFriend;
   failed: boolean;
   onImageError: () => void;
   action: ReactNode;
+  preview?: { lastMessage: string; lastMessageAt: string } | null;
 }) {
   return (
     <section className="friend-card embedded-friend-card">
@@ -288,8 +310,28 @@ function FriendProfileCard({
           ))}
         </div>
         <p className="soft-note">{friend.intro}</p>
+        {preview ? (
+          <div className="friend-conversation-preview">
+            <strong>最近对话</strong>
+            <p>{preview.lastMessage}</p>
+            <span>{formatPreviewTime(preview.lastMessageAt)}</span>
+          </div>
+        ) : null}
         <div className="friend-actions">{action}</div>
       </div>
     </section>
   );
+}
+
+function formatPreviewTime(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "刚刚更新";
+
+  return new Intl.DateTimeFormat("zh-CN", {
+    month: "numeric",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  }).format(date);
 }

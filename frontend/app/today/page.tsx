@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CyberBackdrop } from "@/components/CyberBackdrop";
 import { TodayMapExplorer } from "@/components/today/TodayMapExplorer";
+import { createConversation, getAmapJsConfig, getBootstrap, getConversation, getTodayEvent } from "@/lib/api";
 import { getCurrentAccount, logoutLocalAccount, syncCurrentProfileToActiveAccount } from "@/lib/auth";
 import type { CyberAvatar, PersonaSnapshot } from "@/lib/cyberme";
 import { STORAGE_KEYS, buildCyberAvatar, display, saveToLocalStorage } from "@/lib/cyberme";
@@ -15,11 +16,22 @@ import {
   generateDailyStory,
   getCyberMeProfile,
   getExploreButtonText,
-  getTodayContext,
-  getTodayContextWithWeather
+  getTodayContext
 } from "@/lib/cybermeApi";
+import type { TodayEvent } from "@/lib/types";
+import { buildConversationSeed, getActiveConversationId, setActiveConversationId } from "@/lib/session";
+import { getWeatherSnapshot } from "@/lib/weather";
 
 type ActiveTab = "explore" | "social" | "features" | "profile";
+
+declare global {
+  interface Window {
+    AMap?: any;
+    _AMapSecurityConfig?: {
+      securityJsCode?: string;
+    };
+  }
+}
 
 const fallbackAvatar: CyberAvatar = {
   avatar_id: "mock_avatar",
@@ -40,6 +52,171 @@ const fallbackAvatar: CyberAvatar = {
   created_at: new Date().toISOString()
 };
 
+let amapLoaderPromise: Promise<any> | null = null;
+
+async function loadAmapJsApi() {
+  if (typeof window === "undefined") {
+    throw new Error("Map is only available in the browser.");
+  }
+
+  if (window.AMap) {
+    return window.AMap;
+  }
+
+  if (!amapLoaderPromise) {
+    amapLoaderPromise = getAmapJsConfig().then((config) => {
+      if (!config?.key || !config?.securityJsCode) {
+        throw new Error("AMap JS config is missing.");
+      }
+
+      window._AMapSecurityConfig = {
+        securityJsCode: config.securityJsCode
+      };
+
+      return new Promise((resolve, reject) => {
+        const existing = document.querySelector<HTMLScriptElement>("script[data-amap-js='true']");
+        if (existing) {
+          if (window.AMap) {
+            resolve(window.AMap);
+            return;
+          }
+          existing.addEventListener("load", () => resolve(window.AMap), { once: true });
+          existing.addEventListener("error", () => reject(new Error("Failed to load AMap script.")), { once: true });
+          return;
+        }
+
+        const script = document.createElement("script");
+        script.dataset.amapJs = "true";
+        script.src = `https://webapi.amap.com/maps?v=2.0&key=${encodeURIComponent(config.key)}`;
+        script.async = true;
+        script.onload = () => resolve(window.AMap);
+        script.onerror = () => reject(new Error("Failed to load AMap script."));
+        document.head.appendChild(script);
+      });
+    });
+  }
+
+  return amapLoaderPromise;
+}
+
+async function resolveCurrentCity() {
+  if (typeof navigator === "undefined" || !navigator.geolocation) {
+    return "";
+  }
+
+  const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+    navigator.geolocation.getCurrentPosition(resolve, reject, {
+      enableHighAccuracy: true,
+      timeout: 10000,
+      maximumAge: 300000
+    });
+  });
+
+  const AMap = await loadAmapJsApi();
+  await new Promise<void>((resolve) => {
+    AMap.plugin(["AMap.Geocoder"], () => resolve());
+  });
+
+  const geocoder = new AMap.Geocoder({});
+  const address = await new Promise<any>((resolve) => {
+    geocoder.getAddress(
+      [position.coords.longitude, position.coords.latitude],
+      (_status: string, result: any) => resolve(result?.regeocode || null)
+    );
+  });
+
+  const component = address?.addressComponent;
+  const city = Array.isArray(component?.city) ? component.city[0] : component?.city;
+  return city || component?.district || component?.province || "";
+}
+
+function buildDailyStoryFromTodayEvent(
+  event: TodayEvent,
+  fallbackStory: DailyStory,
+  todayContext: TodayContext
+): DailyStory {
+  const planPoints = event.plan?.points ?? [];
+  const stops = event.stops ?? [];
+  const latestStop = stops[stops.length - 1];
+  const currentPlace =
+    latestStop?.name ||
+    event.meta?.currentStopName ||
+    planPoints[Math.max(0, stops.length - 1)]?.name ||
+    event.startLocation?.name ||
+    fallbackStory.current_place;
+  const nextPointIndex = latestStop ? Math.min(stops.length, planPoints.length - 1) : 1;
+  const nextPlace =
+    event.meta?.phase === "completed"
+      ? "今日探索已结束"
+      : planPoints[nextPointIndex]?.name || fallbackStory.next_place;
+  const routeWaypoints = planPoints.length
+    ? planPoints.slice(0, 5).map((point) => ({ name: point.name, type: point.tag || point.name }))
+    : stops.slice(0, 5).map((stop) => ({ name: stop.name, type: stop.type || stop.searchKeyword || stop.name }));
+  const keywords = Array.from(
+    new Set(
+      [
+        ...stops.slice(0, 3).flatMap((stop) => [stop.searchKeyword, stop.type]),
+        ...routeWaypoints.slice(0, 3).map((point) => point.name),
+        ...(event.nearbyShops ?? []).slice(0, 2).map((shop) => shop.type || shop.name)
+      ].filter((value): value is string => Boolean(value && value.trim()))
+    )
+  ).slice(0, 5);
+  const progressCurrent = Math.max(stops.length, event.meta?.stopCount ?? 0, routeWaypoints.length ? 1 : 0);
+  const progressTotal = Math.max(planPoints.length || 0, progressCurrent || 0, fallbackStory.progress.total);
+
+  return {
+    story_id: `${fallbackStory.story_id}_event`,
+    date: todayContext.date,
+    mood: event.meta?.currentStatusLabel || (event.meta?.phase === "completed" ? "已收工" : fallbackStory.mood),
+    theme: event.title || fallbackStory.theme,
+    keywords: keywords.length ? keywords : fallbackStory.keywords,
+    current_place: currentPlace,
+    next_place: nextPlace,
+    waypoints: routeWaypoints.length ? routeWaypoints : fallbackStory.waypoints,
+    progress: {
+      current: progressCurrent,
+      total: progressTotal
+    },
+    story_summary: event.summary || event.note || fallbackStory.story_summary
+  };
+}
+
+async function ensureTodayConversationId() {
+  const activeId = getActiveConversationId();
+  if (activeId) {
+    try {
+      const payload = await getConversation(activeId);
+      if (payload?.conversation?.id) {
+        setActiveConversationId(payload.conversation.id);
+        return payload.conversation.id;
+      }
+    } catch {
+      // Ignore stale local ids and continue.
+    }
+  }
+
+  const bootstrapPayload = await getBootstrap();
+  const bootstrapId = bootstrapPayload.conversation?.id || bootstrapPayload.conversations?.[0]?.id || "";
+  if (bootstrapId) {
+    setActiveConversationId(bootstrapId);
+    return bootstrapId;
+  }
+
+  const seed = buildConversationSeed();
+  if (!seed) return "";
+
+  const created = await createConversation({
+    friendId: seed.friendId,
+    label: seed.label,
+    name: seed.name,
+    avatar: seed.avatar,
+    statusText: seed.statusText
+  });
+
+  setActiveConversationId(created.conversation.id);
+  return created.conversation.id;
+}
+
 export default function TodayPage() {
   const router = useRouter();
   const [initState, setInitState] = useState<"loading" | "ready" | "unauthenticated">("loading");
@@ -52,43 +229,89 @@ export default function TodayPage() {
   useEffect(() => {
     let cancelled = false;
 
-    try {
-      const account = getCurrentAccount();
-      if (!account) {
-        setInitState("unauthenticated");
-        return () => {
-          cancelled = true;
-        };
-      }
+    async function initializeToday() {
+      try {
+        const account = getCurrentAccount();
+        if (!account) {
+          setInitState("unauthenticated");
+          return;
+        }
 
-      const profile = getCyberMeProfile();
-      const nextAvatar = profile.avatar ?? (profile.persona ? buildCyberAvatar(profile.persona) : fallbackAvatar);
+        const profile = getCyberMeProfile();
+        const nextAvatar = profile.avatar ?? (profile.persona ? buildCyberAvatar(profile.persona) : fallbackAvatar);
 
-      if (profile.persona && !profile.avatar) {
-        saveToLocalStorage(STORAGE_KEYS.cyberAvatar, nextAvatar);
-        syncCurrentProfileToActiveAccount();
-      }
+        if (profile.persona && !profile.avatar) {
+          saveToLocalStorage(STORAGE_KEYS.cyberAvatar, nextAvatar);
+          syncCurrentProfileToActiveAccount();
+        }
 
-      const fallbackContext = getTodayContext(profile.persona);
-      setPersona(profile.persona);
-      setAvatar(nextAvatar);
-      setTodayContext(fallbackContext);
-      setDailyStory(generateDailyStory(profile.persona, fallbackContext));
-      setInitState("ready");
+        let fallbackContext = getTodayContext(profile.persona);
+        try {
+          const locatedCity = await resolveCurrentCity();
+          if (locatedCity) {
+            fallbackContext = {
+              ...fallbackContext,
+              city: locatedCity
+            };
+          }
+        } catch {
+          // Fall back to persona/default city when live location is unavailable.
+        }
+        const fallbackStory = generateDailyStory(profile.persona, fallbackContext);
 
-      void getTodayContextWithWeather(profile.persona)
-        .then((context) => {
+        if (cancelled) return;
+        setPersona(profile.persona);
+        setAvatar(nextAvatar);
+        setTodayContext(fallbackContext);
+        setDailyStory(fallbackStory);
+        setInitState("ready");
+
+        let resolvedStory = fallbackStory;
+        let hasRealStory = false;
+
+        try {
+          const conversationId = await ensureTodayConversationId();
+          if (conversationId) {
+            const todayPayload = await getTodayEvent(conversationId);
+            if (!cancelled && todayPayload.event) {
+              resolvedStory = buildDailyStoryFromTodayEvent(todayPayload.event, fallbackStory, fallbackContext);
+              hasRealStory = true;
+              setDailyStory(resolvedStory);
+            }
+          }
+        } catch (error) {
+          console.error("Failed to load today event", error);
+        }
+
+        try {
+          const weatherSnapshot = await getWeatherSnapshot(fallbackContext.city);
+          const weatherContext = {
+            ...fallbackContext,
+            city: weatherSnapshot.cityName || fallbackContext.city,
+            weather: weatherSnapshot.weather || fallbackContext.weather
+          };
           if (cancelled) return;
-          setTodayContext(context);
-          setDailyStory(generateDailyStory(profile.persona, context));
-        })
-        .catch((error) => {
+          setTodayContext(weatherContext);
+          if (!hasRealStory) {
+            setDailyStory(generateDailyStory(profile.persona, weatherContext));
+          } else {
+            setDailyStory((current) => ({
+              ...current,
+              date: weatherContext.date
+            }));
+          }
+        } catch (error) {
           console.error("Failed to load weather context", error);
-        });
-    } catch (error) {
-      console.error("Failed to initialize /today", error);
-      setInitState("unauthenticated");
+        }
+      } catch (error) {
+        console.error("Failed to initialize /today", error);
+        if (!cancelled) {
+          setInitState("unauthenticated");
+        }
+      }
     }
+
+    void initializeToday();
 
     return () => {
       cancelled = true;
@@ -254,6 +477,10 @@ function ExploreTab({
       <TodayMapExplorer
         avatar={avatar}
         city={todayContext.city}
+        statusMood={dailyStory.mood}
+        statusTheme={dailyStory.theme}
+        statusKeywords={dailyStory.keywords}
+        statusSummary={dailyStory.story_summary}
         fallbackCurrentPlace={dailyStory.current_place}
         fallbackNextPlace={dailyStory.next_place}
         fallbackWaypoints={dailyStory.waypoints}
@@ -261,24 +488,6 @@ function ExploreTab({
         fallbackTheme={dailyStory.theme}
       />
 
-      <section className="dashboard-card">
-        <div className="card-heading">
-          <h2>今日状态</h2>
-          <span className="tag-pill">{dailyStory.mood}</span>
-        </div>
-        <InfoItem label="今日主题" value={dailyStory.theme} />
-        <div className="tag-section">
-          <h3>今日关键词</h3>
-          <div className="tag-list">
-            {dailyStory.keywords.map((keyword) => (
-              <span className="tag-pill" key={keyword}>
-                {keyword}
-              </span>
-            ))}
-          </div>
-        </div>
-        <p className="soft-note">{dailyStory.story_summary}</p>
-      </section>
 
       <button className="primary-button full explore-action-button" type="button" onClick={onExploreAction}>
         {getExploreButtonText()}

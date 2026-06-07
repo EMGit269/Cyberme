@@ -50,13 +50,11 @@ export default function FriendChatPage() {
   }
 
   function saveNext(nextMessages: FriendChatMessage[]) {
-    if (!friend) return;
     setMessages(nextMessages);
     saveFriendChatHistory(friend.id, nextMessages);
   }
 
   function sendUserMessage() {
-    if (!friend) return;
     const text = input.trim();
     if (!text) return;
 
@@ -66,6 +64,7 @@ export default function FriendChatPage() {
       text,
       createdAt: new Date().toISOString()
     };
+
     const reply: FriendChatMessage = {
       id: `msg_${Date.now()}_friend`,
       role: "friend",
@@ -78,7 +77,6 @@ export default function FriendChatPage() {
   }
 
   function generateCyberMeReply() {
-    if (!friend) return;
     const profile = getCyberMeProfile();
     const reply: FriendChatMessage = {
       id: `msg_${Date.now()}_ai_friend`,
@@ -127,7 +125,7 @@ export default function FriendChatPage() {
             <div className="friend-message-list">
               {messages.map((message) => (
                 <div className={`friend-message ${message.role}`} key={message.id}>
-                  <span>{message.role === "user" ? "你" : friend.displayName}</span>
+                  <span>{message.role === "user" ? "我" : friend.displayName}</span>
                   <p>{message.text}</p>
                 </div>
               ))}
@@ -135,7 +133,7 @@ export default function FriendChatPage() {
             <div className="friend-chat-input-row">
               <input
                 className="text-input"
-                placeholder={`和 ${friend.displayName} 说点什么`}
+                placeholder={`和 ${friend.displayName} 说点什么...`}
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
                 onKeyDown={(event) => {
