@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CyberBackdrop } from "@/components/CyberBackdrop";
 import { getCurrentAccount, loginLocalAccount } from "@/lib/auth";
 
@@ -11,8 +11,12 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [currentAccountName, setCurrentAccountName] = useState("");
 
-  const currentAccount = getCurrentAccount();
+  useEffect(() => {
+    const currentAccount = getCurrentAccount();
+    setCurrentAccountName(currentAccount?.name || "");
+  }, []);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -37,7 +41,7 @@ export default function LoginPage() {
         <p className="page-subtitle" style={{ marginTop: 12, marginBottom: 0, fontWeight: 800 }}>
           登录
         </p>
-        {currentAccount ? <p className="brand-subtitle">当前已登录：{currentAccount.name}</p> : null}
+        {currentAccountName ? <p className="brand-subtitle">当前已登录：{currentAccountName}</p> : null}
 
         <form className="question-card" style={{ width: "100%", maxWidth: 480, textAlign: "left" }} onSubmit={handleSubmit}>
           <label className="field-label">
